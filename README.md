@@ -22,10 +22,10 @@
 
 ### Roles
 
-- Member 1: Implements the session system and logic, voting for the number of rounds, and the state machine transitioning between lobby, rounds, waiting phases and final results.
-- Member 2: Builds and populates the "database" with copyright-free movies, handles serialization of movie metadata, and implements the random selection of five movies per round.
-- Member 3: Implements the different condorcet-consistent ranking algorithms, aggregates player rankings each round, and computes the final chosen movie.
-- Member 4: Designs and implements the user interface (game-strat page, tier-list ranking screen, waiting screen, result screen), manages user sessions, and integrates all backend APIs.
+- Jules: Implements the session system and logic, voting for the number of rounds, and the state machine transitioning between lobby, rounds, waiting phases and final results.
+- Damien: Builds and populates the "database" with copyright-free movies, handles serialization of movie metadata, and implements the random selection of five movies per round.
+- Elyes: Implements the different condorcet-consistent ranking algorithms, aggregates player rankings each round, and computes the final chosen movie.
+- Swann: Designs and implements the user interface (game-strat page, tier-list ranking screen, waiting screen, result screen), manages user sessions, and integrates all backend APIs.
 
 ### Mock-ups
 
