@@ -5,8 +5,7 @@
 project/metals.sbt
 
 # vs code
-# .vscode/*
-# !.vscode/settings.json
+.vscode/*
 
 # scala 3
 .tasty
