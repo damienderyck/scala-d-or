@@ -80,4 +80,30 @@ object RankAggregator:
     }
 
   private def kemenyWinner(votes: List[Vote]): Movie =
-    ??? 
+    val candidateSet = verifyVotes(votes)
+    val candidates = candidateSet.toList
+
+    val pairPreferences = candidates.flatMap { a =>
+      candidates.filter(_ != a).map { b =>
+        val preferredCount = votes.count(vote => vote.ranking(a) < vote.ranking(b))
+        ((a, b), preferredCount)
+      }
+    }.toMap
+
+    def orderingScore(order: List[Movie]): Int =
+      val pairs = for
+        i <- order.indices
+        j <- (i + 1) until order.length
+      yield pairPreferences((order(i), order(j)))
+      pairs.sum
+
+    val (bestOrder, bestScore) = candidates.permutations.foldLeft((candidates, Int.MinValue)) {
+      case ((currentBestOrder, currentBestScore), order) =>
+        val score = orderingScore(order)
+        if score > currentBestScore then (order, score)
+        else (currentBestOrder, currentBestScore)
+    }
+
+    bestOrder.head.ensuring { winner =>
+      candidateSet.contains(winner)
+    }
