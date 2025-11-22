@@ -32,7 +32,7 @@ object RankAggregator:
     val candidateSet = verifyVotes(votes)
     val scores = scala.collection.mutable.Map.from(candidateSet.map(_ -> 0))
     val maxPointsPerVote = candidateSet.size
-    
+
     votes.foreach { vote =>
       val orderedMovies = vote.ranking.toSeq.sortBy(_._2) 
 
@@ -51,7 +51,33 @@ object RankAggregator:
       }
 
   private def copelandWinner(votes: List[Vote]): Movie =
-    ???   
+    val candidateSet = verifyVotes(votes)
+    val candidateList = candidateSet.toList
+    val baseScores = candidateList.map(_ -> 0.0).toMap
+
+    val pairScores = candidateList.combinations(2).foldLeft(baseScores) { (scores, pair) =>
+      pair match
+        case List(a, b) =>
+          val (aWins, bWins) = votes.foldLeft((0, 0)) { case ((aw, bw), vote) =>
+            val rankA = vote.ranking(a)
+            val rankB = vote.ranking(b)
+            
+            if rankA < rankB then (aw + 1, bw)
+            else if rankB < rankA then (aw, bw + 1)
+            else (aw, bw)
+          }
+
+          if aWins > bWins then scores.updated(a, scores(a) + 1)
+          else if bWins > aWins then scores.updated(b, scores(b) + 1)
+          else scores.updated(a, scores(a) + 0.5).updated(b, scores(b) + 0.5)
+        case _ => scores
+    }
+
+    val (winner, winnerScore) = pairScores.maxBy(_._2)
+    winner.ensuring { w =>
+      candidateSet.contains(w) &&
+      pairScores.values.forall(_ <= winnerScore)
+    }
 
   private def kemenyWinner(votes: List[Vote]): Movie =
     ??? 
