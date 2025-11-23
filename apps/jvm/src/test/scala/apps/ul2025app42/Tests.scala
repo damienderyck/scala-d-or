@@ -11,7 +11,7 @@ class Tests extends FunSuite:
 	private val movieD = Movie("d", "D bout de souffle", "Godard", 2020, Seq.empty, "", "")
 
 	private def vote(id: String, ranking: (Movie, Int)*): Vote =
-		Vote(id, ranking.toMap, Map.empty)
+		Vote(id, ranking.toMap, None)
 
 	test("bordaWinner returns highest-scoring movie for one vote") {
 		val votes = List(
@@ -223,7 +223,7 @@ class Tests extends FunSuite:
 
 	test("bordaWinner throws on votes without any ranked movies") {
 		val votes = List(
-			Vote("u1", Map.empty, Map.empty)
+			Vote("u1", Map.empty, None)
 		)
 
 		intercept[IllegalArgumentException] {
@@ -233,7 +233,7 @@ class Tests extends FunSuite:
 
 	test("copelandWinner throws on votes without any ranked movies") {
 		val votes = List(
-			Vote("u1", Map.empty, Map.empty)
+			Vote("u1", Map.empty, None)
 		)
 
 		intercept[IllegalArgumentException] {
@@ -243,7 +243,7 @@ class Tests extends FunSuite:
 
 	test("kemenyWinner throws on votes without any ranked movies") {
 		val votes = List(
-			Vote("u1", Map.empty, Map.empty)
+			Vote("u1", Map.empty, None)
 		)
 
 		intercept[IllegalArgumentException] {
