@@ -1,12 +1,38 @@
 package apps.ul2025app42
 
+/**
+ * Aggregates multiple ranked votes into a single winner.
+ *
+ * The object exposes `aggregate` which receives a `VoteMethod` 
+ * and a `List[Vote]`. All algorithms expect the same validated input: 
+  each `Vote` must rank exactly the same candidate set with unique 
+  positions (see `verifyVotes`).
+ */
 object RankAggregator:
+  /**
+   * Aggregate the given `votes` using the provided `method` and return
+   * the selected winning `Movie`.
+   *
+   * This function is simply a dispatcher. Algorithm-specific behaviour
+   * is implemented in the private helper methods.
+   */
   def aggregate(method: VoteMethod, votes: List[Vote]): Movie = 
     method match
       case VoteMethod.Borda   => bordaWinner(votes)
       case VoteMethod.Copeland => copelandWinner(votes)
       case VoteMethod.Kemeny  => kemenyWinner(votes)
 
+  /**
+   * Validate a list of votes and return the set of candidates.
+   *
+   * Preconditions enforced:
+   * - `votes` is non-empty
+   * - every `Vote` ranks the exact same candidate set
+   * - each `Vote.ranking` contains exactly N distinct positions in
+   *   `1..N` where `N` is the number of candidates
+   *
+   * The returned `Set[Movie]` is used by the ranking algorithms.
+   */
   private def verifyVotes(votes: List[Vote]): Set[Movie] =
     require(votes.nonEmpty)
 
@@ -28,6 +54,14 @@ object RankAggregator:
 
     candidateSet
 
+  /**
+   * Borda count implementation.
+   *
+   * Each vote contributes points to candidates proportional to their
+   * position: top choice receives `N` points, next `N-1`, ... bottom 1.
+   * 
+   * Borda rewards broad & average support across all rankings.
+   */
   private def bordaWinner(votes: List[Vote]): Movie =
     val candidateSet = verifyVotes(votes)
     val scores = scala.collection.mutable.Map.from(candidateSet.map(_ -> 0))
@@ -50,6 +84,15 @@ object RankAggregator:
         scores(winner) == winnerScore
       }
 
+  /**
+   * Copeland method implementation.
+   *
+   * For every unordered pair of candidates (a, b) we count how many
+   * voters prefer a over b and vice versa. The candidate wins a pairwise
+   * duel scores +1 for a win, +0.5 for a tie.
+   * 
+   * Copeland rewards options that win the most head-to-head matchups.
+   */
   private def copelandWinner(votes: List[Vote]): Movie =
     val candidateSet = verifyVotes(votes)
     val candidateList = candidateSet.toList
@@ -79,6 +122,22 @@ object RankAggregator:
       pairScores.values.forall(_ <= winnerScore)
     }
 
+  /**
+   * Kemeny ranking implementation (brute-force).
+   *
+   * The algorithm computes pairwise preference counts then evaluates
+   * every permutation of candidates. Each permutation is scored by summing
+   * the number of voters whose *pairwise* preferences agree with that
+   * ordering. The ordering with the largest score is chosen
+   * and its top element is returned as the winner.
+   * 
+   * Kemeny rewards the option that best fits the global consensus and 
+   * minimizes total disagreement with all voters rankings.
+   *
+   * Ps: As this is the exact implementation of the Kemeny-Young Method 
+   * the algo has O(N! * N^2) complexity and is only suitable 
+   * for small candidate sets.
+   */
   private def kemenyWinner(votes: List[Vote]): Movie =
     val candidateSet = verifyVotes(votes)
     val candidates = candidateSet.toList
