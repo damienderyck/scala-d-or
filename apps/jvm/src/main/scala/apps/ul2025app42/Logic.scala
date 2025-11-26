@@ -29,3 +29,10 @@ object Logic:
         .toList
     finally
       stream.close()
+
+  /**
+   * Pure function that returns N random movies from the list.
+   */
+  def selectRandomMovies(movies: List[Movie], n: Int = 5): List[Movie] =
+    require(n <= movies.size, "Cannot select more movies than available in database")
+    scala.util.Random.shuffle(movies).take(n)
