@@ -39,3 +39,25 @@ object Wire:
       "synopsis"  -> m.synopsis,
       "posterUrl" -> m.posterUrl
     )
+
+  /**
+   * Serializes a list of Movies into a JSON string.
+   * 
+   * @param movies List of Movie case classes
+   * 
+   * @return JSON string representing the list of Movies
+   */
+  def serializeLibrary(movies: List[Movie]): String =
+    val jsonList = movies.map(movieToJson)
+    ujson.write(jsonList, indent = 2)
+
+  /**
+   * Deserializes a JSON string into a list of Movies.
+   * 
+   * @param jsonString JSON string representing a list of Movies
+   * 
+   * @return List of Movie case classes
+   */
+  def deserializeLibrary(jsonString: String): List[Movie] =
+    val data = ujson.read(jsonString)
+    data.arr.map(jsonToMovie).toList
