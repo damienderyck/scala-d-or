@@ -32,7 +32,7 @@ case class Movie(id: String, title: String, director: String, year: Int, actors:
 case class Vote(userId: UserId, ranking: Map[Movie, Int], comments: Option[Map[Movie, String]])
 
 /**
- * Supported aggregation methods. AIf there is any additions here 
+ * Supported aggregation methods. If there is any additions here
  * they should also be implemented in `RankAggregator.aggregate`.
  */
 enum VoteMethod {
@@ -40,3 +40,107 @@ enum VoteMethod {
     case Copeland
     case Kemeny
 }
+
+/**
+ * Game phase state machine:
+ * Lobby → RoundActive → RoundResults → (repeat) → FinalRound → FinalResults
+ */
+enum GamePhase {
+    case Lobby
+    case RoundActive
+    case RoundResults
+    case FinalRound
+    case FinalResults
+}
+
+/**
+ * User actions that trigger state transitions.
+ */
+enum Event {
+    case ConfigureGame(numRounds: Int, voteMethod: VoteMethod)
+    case StartGame
+    case SubmitRanking(ranking: Map[Movie, Int], comments: Option[Map[Movie, String]])
+}
+
+/**
+ * Complete game state maintained by the server.
+ */
+case class State(
+    currentPhase: GamePhase,
+    players: Seq[UserId],
+    creator: UserId,
+    numRounds: Option[Int],
+    voteMethod: Option[VoteMethod],
+    currentRoundNumber: Int,
+    currentMovies: Seq[Movie],
+    roundWinners: Seq[Movie],
+    votes: Map[UserId, Vote],
+    hasVoted: Map[UserId, Boolean]
+) {
+    def isConfigured: Boolean = numRounds.isDefined && voteMethod.isDefined
+    def allPlayersVoted: Boolean = hasVoted.values.forall(identity)
+    def isCreator(userId: UserId): Boolean = userId == creator
+    def votedCount: Int = hasVoted.count(_._2)
+}
+
+object State {
+    def initial(creator: UserId, allPlayers: Seq[UserId]): State =
+        State(
+            currentPhase = GamePhase.Lobby,
+            players = allPlayers,
+            creator = creator,
+            numRounds = None,
+            voteMethod = None,
+            currentRoundNumber = 0,
+            currentMovies = Seq.empty,
+            roundWinners = Seq.empty,
+            votes = Map.empty,
+            hasVoted = allPlayers.map(_ -> false).toMap
+        )
+}
+
+/**
+ * Client view projections.
+ */
+sealed trait View
+
+case class LobbyView(
+    isCreator: Boolean,
+    configuration: Option[GameConfiguration],
+    waitingForCreator: Boolean,
+    players: Seq[UserId]
+) extends View
+
+case class GameConfiguration(
+    numRounds: Int,
+    voteMethod: VoteMethod
+)
+
+case class RankingView(
+    movies: Seq[Movie],
+    roundNumber: Int,
+    isFinalRound: Boolean,
+    hasSubmitted: Boolean,
+    playersReady: Map[UserId, Boolean]
+) extends View
+
+case class RoundResultsView(
+    roundNumber: Int,
+    winner: Movie,
+    allVotes: Map[UserId, Vote],
+    voteMethod: VoteMethod,
+    totalRounds: Int
+) extends View
+
+case class FinalResultsView(
+    ultimateWinner: Movie,
+    roundHistory: Seq[RoundSummary],
+    finalRoundVotes: Map[UserId, Vote],
+    voteMethod: VoteMethod
+) extends View
+
+case class RoundSummary(
+    roundNumber: Int,
+    movies: Seq[Movie],
+    winner: Movie
+)
