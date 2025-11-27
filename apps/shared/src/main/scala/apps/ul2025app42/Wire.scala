@@ -18,7 +18,7 @@ object Wire extends AppWire[Event, View]:
   import ujson.*
 
   // =========================================================================
-  // DATABASE HELPERS (for file I/O - Damien's implementation)
+  // DATABASE HELPERS (for file I/O)
   // =========================================================================
 
   /**
@@ -53,7 +53,7 @@ object Wire extends AppWire[Event, View]:
    * Serialize a list of movies to JSON string (for database storage).
    */
   def serializeLibrary(movies: List[Movie]): String =
-    ujson.write(ujson.Arr.from(movies.map(movieToJson)))
+    ujson.write(ujson.Arr.from(movies.map(movieToJson)), indent = 2)
 
   /**
    * Deserialize JSON string to list of movies (for database loading).
@@ -62,22 +62,11 @@ object Wire extends AppWire[Event, View]:
     ujson.read(jsonString).arr.map(jsonToMovie).toList
 
   // =========================================================================
-  // CLIENT-SERVER COMMUNICATION (AppWire implementation)
+  // CLIENT-SERVER COMMUNICATION
   // =========================================================================
 
-  //  serialize : client to server
-
-  /**
-   * Format
-   */
   override object eventFormat extends WireFormat[Event]:
 
-    /**
-     * Encode an Event into JSON format.
-     *
-     * @param event The event to encode
-     * @return JSON representation of the event
-     */
     override def encode(event: Event): Value =
       event match
         case ConfigureGame(numRounds, voteMethod) =>
@@ -93,14 +82,12 @@ object Wire extends AppWire[Event, View]:
           )
 
         case SubmitRanking(ranking, comments) =>
-          // Encode ranking
           val rankingJson = Obj.from(
             ranking.map { case (movie, position) =>
               movie.id -> Num(position)
             }
           )
 
-          // Encode optional comments
           val commentsJson = comments match
             case Some(commentMap) =>
               Obj.from(
@@ -117,12 +104,6 @@ object Wire extends AppWire[Event, View]:
             "comments" -> commentsJson
           )
 
-    /**
-     * Decode JSON into an Event object.
-     *
-     * @param json The JSON value to decode
-     * @return Try containing the decoded Event or a failure
-     */
     override def decode(json: Value): Try[Event] =
       Try {
         val obj = json.obj
@@ -131,7 +112,6 @@ object Wire extends AppWire[Event, View]:
             val numRounds = obj("numRounds").num.toInt
             val voteMethodStr = obj("voteMethod").str
 
-            // Parse VoteMethod enum from string
             val voteMethod = voteMethodStr match
               case "Borda"    => VoteMethod.Borda
               case "Copeland" => VoteMethod.Copeland
@@ -150,7 +130,6 @@ object Wire extends AppWire[Event, View]:
               Movie(movieId, "", "", 0, Seq.empty, "", "") -> posJson.num.toInt
             }.toMap
 
-            // Decode optional comments
             val comments =
               if obj("comments") == Null then None
               else
@@ -165,24 +144,11 @@ object Wire extends AppWire[Event, View]:
             throw DecodingException(s"Unknown event type: $other")
       }
 
-
-  // serialise : server to client
-
-  /**
-   * Format
-   */
   override object viewFormat extends WireFormat[View]:
 
-    /**
-     * Encode view to json
-     *
-     * @param view The view to encode
-     * @return JSON representation of the view
-     */
     override def encode(view: View): Value =
       view match
         case LobbyView(isCreator, configuration, waitingForCreator, players) =>
-          // Encode optional configuration
           val configJson = configuration match
             case Some(GameConfiguration(numRounds, voteMethod)) =>
               Obj(
@@ -201,10 +167,8 @@ object Wire extends AppWire[Event, View]:
           )
 
         case RankingView(movies, roundNumber, isFinalRound, hasSubmitted, playersReady) =>
-          // Encode movies
           val moviesJson = Arr.from(movies.map(encodeMovie))
 
-          // Encode playersReady map
           val playersReadyJson = Obj.from(
             playersReady.map { case (uid, ready) =>
               uid.toString -> Bool(ready)
@@ -221,10 +185,8 @@ object Wire extends AppWire[Event, View]:
           )
 
         case RoundResultsView(roundNumber, winner, allVotes, voteMethod, totalRounds) =>
-          // Encode winner movie
           val winnerJson = encodeMovie(winner)
 
-          // Encode all votes: Map[UserId, Vote]
           val votesJson = Obj.from(
             allVotes.map { case (uid, vote) =>
               uid.toString -> encodeVote(vote)
@@ -241,10 +203,8 @@ object Wire extends AppWire[Event, View]:
           )
 
         case FinalResultsView(ultimateWinner, roundHistory, finalRoundVotes, voteMethod) =>
-          // Encode ultimate winner
           val winnerJson = encodeMovie(ultimateWinner)
 
-          // Encode round history
           val historyJson = Arr.from(
             roundHistory.map { summary =>
               Obj(
@@ -255,7 +215,6 @@ object Wire extends AppWire[Event, View]:
             }
           )
 
-          // Encode final round votes
           val votesJson = Obj.from(
             finalRoundVotes.map { case (uid, vote) =>
               uid.toString -> encodeVote(vote)
@@ -270,12 +229,6 @@ object Wire extends AppWire[Event, View]:
             "voteMethod" -> Str(voteMethod.toString)
           )
 
-    /**
-     * Decode json to view
-     *
-     * @param json The JSON value to decode
-     * @return Try containing the decoded View or a failure
-     */
     override def decode(json: Value): Try[View] =
       Try {
         val obj = json.obj
@@ -284,7 +237,6 @@ object Wire extends AppWire[Event, View]:
             val isCreator = obj("isCreator").bool
             val waitingForCreator = obj("waitingForCreator").bool
 
-            // Decode optional configuration
             val configuration =
               if obj("configuration") == Null then None
               else
@@ -294,7 +246,6 @@ object Wire extends AppWire[Event, View]:
                   voteMethod = decodeVoteMethod(configObj("voteMethod").str)
                 ))
 
-            // Decode players list
             val players = obj("players").arr.map(uid => mkUserId(uid.str)).toSeq
 
             LobbyView(isCreator, configuration, waitingForCreator, players)
@@ -305,7 +256,6 @@ object Wire extends AppWire[Event, View]:
             val isFinalRound = obj("isFinalRound").bool
             val hasSubmitted = obj("hasSubmitted").bool
 
-            // Decode playersReady map
             val playersReadyObj = obj("playersReady").obj
             val playersReady = playersReadyObj.map { case (uidStr, readyJson) =>
               mkUserId(uidStr) -> readyJson.bool
@@ -319,7 +269,6 @@ object Wire extends AppWire[Event, View]:
             val voteMethod = decodeVoteMethod(obj("voteMethod").str)
             val totalRounds = obj("totalRounds").num.toInt
 
-            // Decode all votes
             val votesObj = obj("allVotes").obj
             val allVotes = votesObj.map { case (uidStr, voteJson) =>
               mkUserId(uidStr) -> decodeVote(voteJson)
@@ -331,7 +280,6 @@ object Wire extends AppWire[Event, View]:
             val ultimateWinner = decodeMovie(obj("ultimateWinner"))
             val voteMethod = decodeVoteMethod(obj("voteMethod").str)
 
-            // Decode round history
             val historyArr = obj("roundHistory").arr
             val roundHistory = historyArr.map { summaryJson =>
               val summaryObj = summaryJson.obj
@@ -342,7 +290,6 @@ object Wire extends AppWire[Event, View]:
               )
             }.toSeq
 
-            // Decode final round votes
             val votesObj = obj("finalRoundVotes").obj
             val finalRoundVotes = votesObj.map { case (uidStr, voteJson) =>
               mkUserId(uidStr) -> decodeVote(voteJson)
@@ -354,11 +301,8 @@ object Wire extends AppWire[Event, View]:
             throw DecodingException(s"Unknown view type: $other")
       }
 
-   // helpers
-    /**
-     * Encode a Movie object to JSON.
-     * w/ all movie metadata
-     */
+    // Helper methods for encoding/decoding within viewFormat
+    
     private def encodeMovie(movie: Movie): Value =
       Obj(
         "id" -> Str(movie.id),
@@ -370,18 +314,13 @@ object Wire extends AppWire[Event, View]:
         "posterUrl" -> Str(movie.posterUrl)
       )
 
-    /**
-     * Encode a Vote object to JSON.
-     */
     private def encodeVote(vote: Vote): Value =
-      // Encode ranking: Map[Movie, Int] → JSON object with movie IDs as keys
       val rankingJson = Obj.from(
         vote.ranking.map { case (movie, position) =>
           movie.id -> Num(position)
         }
       )
 
-      // Encode optional comments
       val commentsJson = vote.comments match
         case Some(commentMap) =>
           Obj.from(
@@ -398,12 +337,6 @@ object Wire extends AppWire[Event, View]:
         "comments" -> commentsJson
       )
 
-    // helpers to decode
-
-    /**
-     * Decode a Movie object from JSON.
-     * Reconstructs metadata
-     */
     private def decodeMovie(json: Value): Movie =
       val obj = json.obj
       Movie(
@@ -416,20 +349,15 @@ object Wire extends AppWire[Event, View]:
         posterUrl = obj("posterUrl").str
       )
 
-    /**
-     * Decode a Vote object from JSON.
-     */
     private def decodeVote(json: Value): Vote =
       val obj = json.obj
       val userId = mkUserId(obj("userId").str)
 
-      // Decode ranking
       val rankingObj = obj("ranking").obj
       val ranking = rankingObj.map { case (movieId, posJson) =>
         Movie(movieId, "", "", 0, Seq.empty, "", "") -> posJson.num.toInt
       }.toMap
 
-      // Decode optional comments
       val comments =
         if obj("comments") == Null then None
         else
@@ -440,9 +368,6 @@ object Wire extends AppWire[Event, View]:
 
       Vote(userId, ranking, comments)
 
-    /**
-     * Decode a VoteMethod enum from string.
-     */
     private def decodeVoteMethod(str: String): VoteMethod =
       str match
         case "Borda"    => VoteMethod.Borda
