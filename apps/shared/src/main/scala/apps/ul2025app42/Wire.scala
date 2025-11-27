@@ -17,6 +17,54 @@ object Wire extends AppWire[Event, View]:
   import Event.*
   import ujson.*
 
+  // =========================================================================
+  // DATABASE HELPERS (for file I/O - Damien's implementation)
+  // =========================================================================
+
+  /**
+   * Convert JSON to Movie object (for database deserialization).
+   */
+  def jsonToMovie(item: ujson.Value): Movie =
+    Movie(
+      id = item("id").str,
+      title = item("title").str,
+      director = item("director").str,
+      year = item("year").num.toInt,
+      actors = item("actors").arr.map(_.str).toSeq,
+      synopsis = item("synopsis").str,
+      posterUrl = item("posterUrl").str
+    )
+
+  /**
+   * Convert Movie to JSON object (for database serialization).
+   */
+  def movieToJson(m: Movie): ujson.Obj =
+    ujson.Obj(
+      "id" -> m.id,
+      "title" -> m.title,
+      "director" -> m.director,
+      "year" -> m.year,
+      "actors" -> ujson.Arr.from(m.actors),
+      "synopsis" -> m.synopsis,
+      "posterUrl" -> m.posterUrl
+    )
+
+  /**
+   * Serialize a list of movies to JSON string (for database storage).
+   */
+  def serializeLibrary(movies: List[Movie]): String =
+    ujson.write(ujson.Arr.from(movies.map(movieToJson)))
+
+  /**
+   * Deserialize JSON string to list of movies (for database loading).
+   */
+  def deserializeLibrary(jsonString: String): List[Movie] =
+    ujson.read(jsonString).arr.map(jsonToMovie).toList
+
+  // =========================================================================
+  // CLIENT-SERVER COMMUNICATION (AppWire implementation)
+  // =========================================================================
+
   //  serialize : client to server
 
   /**
