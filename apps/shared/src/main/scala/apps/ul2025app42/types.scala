@@ -75,7 +75,8 @@ case class State(
     currentMovies: Seq[Movie],
     roundWinners: Seq[Movie],
     votes: Map[UserId, Vote],
-    hasVoted: Map[UserId, Boolean]
+    hasVoted: Map[UserId, Boolean],
+    roundHistory: Seq[RoundSummary] = Seq.empty
 ) {
     def isConfigured: Boolean = numRounds.isDefined && voteMethod.isDefined
     def allPlayersVoted: Boolean = hasVoted.values.forall(identity)
