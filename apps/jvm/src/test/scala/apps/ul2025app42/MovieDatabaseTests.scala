@@ -36,40 +36,27 @@ class MovieDatabaseTests extends FunSuite:
         .forEach(path => Files.delete(path))
     }
 
-  def saveMovieForTest(m: Movie, dir: String): Unit =
-    val path = Paths.get(dir, s"${m.id}.json")
-    val jsonString = ujson.write(Wire.movieToJson(m))
-    Files.write(path, jsonString.getBytes(StandardCharsets.UTF_8))
-
-  test("Wire: movieToJson should create a valid JSON object") {
-    val json = Wire.movieToJson(testMovie)
-    
-    assertEquals(json("id").str, "test-id")
-    assertEquals(json("title").str, "Test Movie")
-    assertEquals(json("year").num.toInt, 2024)
-    assertEquals(json("actors").arr.map(_.str).toSeq, Seq("Actor A", "Actor B"))
-  }
-
   test("Wire: Round Trip serialize -> deserialize") {
-    val jsonString = Wire.serializeLibrary(tinyLibrary)
-    val restoredList = Wire.deserializeLibrary(jsonString)
+    val jsonString = Wire.serializeMovies(tinyLibrary)
+    val restoredList = Wire.deserializeMovies(jsonString)
 
     assertEquals(restoredList, tinyLibrary)
   }
 
-  test("Logic: loadMoviesFromDisk should read files correctly") {
+  test("Logic: loadMoviesFromDisk should read a single database file correctly") {
     withTempDir { tempPath =>
-      tinyLibrary.foreach(m => saveMovieForTest(m, tempPath))
-      val loadedMovies = Logic.loadMoviesFromDisk(tempPath)
+      val dbPath = Paths.get(tempPath, "movies.json")
+      val jsonString = Wire.serializeMovies(tinyLibrary)
+      Files.write(dbPath, jsonString.getBytes(StandardCharsets.UTF_8))
+      val loadedMovies = Logic.loadMoviesFromDisk(dbPath.toString)
 
       assertEquals(loadedMovies.size, tinyLibrary.size)
       assertEquals(loadedMovies.toSet, tinyLibrary.toSet)
     }
   }
 
-  test("Logic: loadMoviesFromDisk should return empty list for bad path") {
-    val result = Logic.loadMoviesFromDisk("path/that/does/not/exist/12345")
-
+  test("Logic: loadMoviesFromDisk should return empty list for missing file") {
+    val result = Logic.loadMoviesFromDisk("path/that/does/not/exist/movies.json")
     assertEquals(result, List.empty[Movie])
   }
         
