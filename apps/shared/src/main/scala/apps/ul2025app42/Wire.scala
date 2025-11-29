@@ -25,6 +25,7 @@ object Wire extends AppWire[Event, View]:
    * @return JSON string representing the list of Movies
    */
   def serializeMovies(movies: List[Movie]): String =
+    require(movies.nonEmpty, "Movie list cannot be empty")
     ujson.write(ujson.Arr.from(movies.map(movieToJson)), indent = 2)
 
   /**
@@ -35,6 +36,7 @@ object Wire extends AppWire[Event, View]:
    * @return List of Movie case classes
    */
   def deserializeMovies(jsonString: String): List[Movie] =
+    require(jsonString.nonEmpty, "JSON string of movies cannot be empty")
     ujson.read(jsonString).arr.map(jsonToMovie).toList
 
   // =========================================================================
@@ -276,16 +278,39 @@ object Wire extends AppWire[Event, View]:
       }
 
   /**
+   * Helper: Validates movie requirements.
+   * 
+   * @param m Movie case class
+   * 
+   * @return Movie case class if requirements are met
+   * @throws IllegalArgumentException if requirements are not met
+   */
+  private def movieRequirements(m: Movie): Movie =
+    require(m.id.nonEmpty, "Movie ID cannot be empty")
+    require(m.title.nonEmpty, "Movie title cannot be empty")
+    require(m.director.nonEmpty, "Movie director cannot be empty")
+    require(m.synopsis.nonEmpty, "Movie synopsis cannot be empty")
+    require(m.posterUrl.nonEmpty, "Movie poster URL cannot be empty")
+    m
+
+  /**
    * Helper: Converts a generic ujson Value into a Movie Case Class.
    * 
    * @param item ujson Value representing a Movie
    * 
-   * @return Movie case class
+   * @return Movie case class if requirements are met
+   * @throws IllegalArgumentException if a required field is missing
    */
-
   private def jsonToMovie(item: ujson.Value): Movie =
-    val obj = item.obj // Ensure it's an object access if needed, or direct access
-    Movie(
+    require(item.obj.contains("id"), "Movie must have an id")
+    require(item.obj.contains("title"), "Movie must have a title")
+    require(item.obj.contains("director"), "Movie must have a director")
+    require(item.obj.contains("year"), "Movie must have a year")
+    require(item.obj.contains("actors"), "Movie must have actors or an empty list")
+    require(item.obj.contains("synopsis"), "Movie must have a synopsis")
+    require(item.obj.contains("posterUrl"), "Movie must have a poster URL")
+
+    movieRequirements(Movie(
       id = item("id").str,
       title = item("title").str,
       director = item("director").str,
@@ -293,7 +318,7 @@ object Wire extends AppWire[Event, View]:
       actors = item("actors").arr.map(_.str).toSeq,
       synopsis = item("synopsis").str,
       posterUrl = item("posterUrl").str
-    )
+    ))
 
   /**
    * Helper: Converts a Movie Case Class into a generic ujson Object.
@@ -303,6 +328,7 @@ object Wire extends AppWire[Event, View]:
    * @return ujson Object representing the Movie
    */
   private def movieToJson(m: Movie): ujson.Obj =
+    movieRequirements(m)
     ujson.Obj(
       "id" -> m.id,
       "title" -> m.title,

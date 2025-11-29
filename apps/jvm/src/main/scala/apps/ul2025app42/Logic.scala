@@ -312,8 +312,10 @@ object Logic:
    * @param filePath Path to the JSON database file (e.g., "data/movies.json")
    * 
    * @return List of Movie objects loaded from the file
+   * @throws IllegalArgumentException if filePath is empty
    */
   def loadMoviesFromDisk(filePath: String): List[Movie] =
+    require(filePath.nonEmpty, "File path cannot be empty")
     val path = Paths.get(filePath)
 
     if !Files.exists(path) then
@@ -335,6 +337,7 @@ object Logic:
    * @param n Number of random movies to select (default is 5)
    * 
    * @return List of N randomly selected Movie objects
+   * @throws IllegalArgumentException if n is greater than the size of the movies list
    */
   def selectRandomMovies(movies: List[Movie], n: Int = 5): List[Movie] =
     require(n <= movies.size, "Cannot select more movies than available in database")
