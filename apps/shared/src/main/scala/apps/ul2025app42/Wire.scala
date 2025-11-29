@@ -17,48 +17,26 @@ object Wire extends AppWire[Event, View]:
   import Event.*
   import ujson.*
 
-  // =========================================================================
-  // DATABASE HELPERS (for file I/O)
-  // =========================================================================
-
   /**
-   * Convert JSON to Movie object (for database deserialization).
+   * Serializes a list of Movies into a JSON string.
+   * 
+   * @param movies List of Movie case classes
+   * 
+   * @return JSON string representing the list of Movies
    */
-  def jsonToMovie(item: ujson.Value): Movie =
-    Movie(
-      id = item("id").str,
-      title = item("title").str,
-      director = item("director").str,
-      year = item("year").num.toInt,
-      actors = item("actors").arr.map(_.str).toSeq,
-      synopsis = item("synopsis").str,
-      posterUrl = item("posterUrl").str
-    )
-
-  /**
-   * Convert Movie to JSON object (for database serialization).
-   */
-  def movieToJson(m: Movie): ujson.Obj =
-    ujson.Obj(
-      "id" -> m.id,
-      "title" -> m.title,
-      "director" -> m.director,
-      "year" -> m.year,
-      "actors" -> ujson.Arr.from(m.actors),
-      "synopsis" -> m.synopsis,
-      "posterUrl" -> m.posterUrl
-    )
-
-  /**
-   * Serialize a list of movies to JSON string (for database storage).
-   */
-  def serializeLibrary(movies: List[Movie]): String =
+  def serializeMovies(movies: List[Movie]): String =
+    require(movies.nonEmpty, "Movie list cannot be empty")
     ujson.write(ujson.Arr.from(movies.map(movieToJson)), indent = 2)
 
   /**
-   * Deserialize JSON string to list of movies (for database loading).
+   * Deserializes a JSON string into a list of Movies.
+   * 
+   * @param jsonString JSON string representing a list of Movies
+   * 
+   * @return List of Movie case classes
    */
-  def deserializeLibrary(jsonString: String): List[Movie] =
+  def deserializeMovies(jsonString: String): List[Movie] =
+    require(jsonString.nonEmpty, "JSON string of movies cannot be empty")
     ujson.read(jsonString).arr.map(jsonToMovie).toList
 
   // =========================================================================
@@ -125,7 +103,6 @@ object Wire extends AppWire[Event, View]:
 
           case "SubmitRanking" =>
             val rankingObj = obj("ranking").obj
-
             val ranking = rankingObj.map { case (movieId, posJson) =>
               Movie(movieId, "", "", 0, Seq.empty, "", "") -> posJson.num.toInt
             }.toMap
@@ -167,7 +144,7 @@ object Wire extends AppWire[Event, View]:
           )
 
         case RankingView(movies, roundNumber, isFinalRound, hasSubmitted, playersReady) =>
-          val moviesJson = Arr.from(movies.map(encodeMovie))
+          val moviesJson = Arr.from(movies.map(movieToJson))
 
           val playersReadyJson = Obj.from(
             playersReady.map { case (uid, ready) =>
@@ -185,7 +162,7 @@ object Wire extends AppWire[Event, View]:
           )
 
         case RoundResultsView(roundNumber, winner, allVotes, voteMethod, totalRounds) =>
-          val winnerJson = encodeMovie(winner)
+          val winnerJson = movieToJson(winner)
 
           val votesJson = Obj.from(
             allVotes.map { case (uid, vote) =>
@@ -203,14 +180,14 @@ object Wire extends AppWire[Event, View]:
           )
 
         case FinalResultsView(ultimateWinner, roundHistory, finalRoundVotes, voteMethod) =>
-          val winnerJson = encodeMovie(ultimateWinner)
+          val winnerJson = movieToJson(ultimateWinner)
 
           val historyJson = Arr.from(
             roundHistory.map { summary =>
               Obj(
                 "roundNumber" -> Num(summary.roundNumber),
-                "movies" -> Arr.from(summary.movies.map(encodeMovie)),
-                "winner" -> encodeMovie(summary.winner)
+                "movies" -> Arr.from(summary.movies.map(movieToJson)),
+                "winner" -> movieToJson(summary.winner)
               )
             }
           )
@@ -247,11 +224,10 @@ object Wire extends AppWire[Event, View]:
                 ))
 
             val players = obj("players").arr.map(uid => mkUserId(uid.str)).toSeq
-
             LobbyView(isCreator, configuration, waitingForCreator, players)
 
           case "RankingView" =>
-            val movies = obj("movies").arr.map(decodeMovie).toSeq
+            val movies = obj("movies").arr.map(jsonToMovie).toSeq
             val roundNumber = obj("roundNumber").num.toInt
             val isFinalRound = obj("isFinalRound").bool
             val hasSubmitted = obj("hasSubmitted").bool
@@ -265,7 +241,7 @@ object Wire extends AppWire[Event, View]:
 
           case "RoundResultsView" =>
             val roundNumber = obj("roundNumber").num.toInt
-            val winner = decodeMovie(obj("winner"))
+            val winner = jsonToMovie(obj("winner"))
             val voteMethod = decodeVoteMethod(obj("voteMethod").str)
             val totalRounds = obj("totalRounds").num.toInt
 
@@ -277,7 +253,7 @@ object Wire extends AppWire[Event, View]:
             RoundResultsView(roundNumber, winner, allVotes, voteMethod, totalRounds)
 
           case "FinalResultsView" =>
-            val ultimateWinner = decodeMovie(obj("ultimateWinner"))
+            val ultimateWinner = jsonToMovie(obj("ultimateWinner"))
             val voteMethod = decodeVoteMethod(obj("voteMethod").str)
 
             val historyArr = obj("roundHistory").arr
@@ -285,8 +261,8 @@ object Wire extends AppWire[Event, View]:
               val summaryObj = summaryJson.obj
               RoundSummary(
                 roundNumber = summaryObj("roundNumber").num.toInt,
-                movies = summaryObj("movies").arr.map(decodeMovie).toSeq,
-                winner = decodeMovie(summaryObj("winner"))
+                movies = summaryObj("movies").arr.map(jsonToMovie).toSeq,
+                winner = jsonToMovie(summaryObj("winner"))
               )
             }.toSeq
 
@@ -301,78 +277,114 @@ object Wire extends AppWire[Event, View]:
             throw DecodingException(s"Unknown view type: $other")
       }
 
-    // Helper methods for encoding/decoding within viewFormat
-    
-    private def encodeMovie(movie: Movie): Value =
-      Obj(
-        "id" -> Str(movie.id),
-        "title" -> Str(movie.title),
-        "director" -> Str(movie.director),
-        "year" -> Num(movie.year),
-        "actors" -> Arr.from(movie.actors.map(Str(_))),
-        "synopsis" -> Str(movie.synopsis),
-        "posterUrl" -> Str(movie.posterUrl)
-      )
+  /**
+   * Helper: Validates movie requirements.
+   * 
+   * @param m Movie case class
+   * 
+   * @return Movie case class if requirements are met
+   * @throws IllegalArgumentException if requirements are not met
+   */
+  private def movieRequirements(m: Movie): Movie =
+    require(m.id.nonEmpty, "Movie ID cannot be empty")
+    require(m.title.nonEmpty, "Movie title cannot be empty")
+    require(m.director.nonEmpty, "Movie director cannot be empty")
+    require(m.synopsis.nonEmpty, "Movie synopsis cannot be empty")
+    require(m.posterUrl.nonEmpty, "Movie poster URL cannot be empty")
+    m
 
-    private def encodeVote(vote: Vote): Value =
-      val rankingJson = Obj.from(
-        vote.ranking.map { case (movie, position) =>
-          movie.id -> Num(position)
-        }
-      )
+  /**
+   * Helper: Converts a generic ujson Value into a Movie Case Class.
+   * 
+   * @param item ujson Value representing a Movie
+   * 
+   * @return Movie case class if requirements are met
+   * @throws IllegalArgumentException if a required field is missing
+   */
+  private def jsonToMovie(item: ujson.Value): Movie =
+    require(item.obj.contains("id"), "Movie must have an id")
+    require(item.obj.contains("title"), "Movie must have a title")
+    require(item.obj.contains("director"), "Movie must have a director")
+    require(item.obj.contains("year"), "Movie must have a year")
+    require(item.obj.contains("actors"), "Movie must have actors or an empty list")
+    require(item.obj.contains("synopsis"), "Movie must have a synopsis")
+    require(item.obj.contains("posterUrl"), "Movie must have a poster URL")
 
-      val commentsJson = vote.comments match
-        case Some(commentMap) =>
-          Obj.from(
-            commentMap.map { case (movie, comment) =>
-              movie.id -> Str(comment)
-            }
-          )
-        case None =>
-          Null
+    movieRequirements(Movie(
+      id = item("id").str,
+      title = item("title").str,
+      director = item("director").str,
+      year = item("year").num.toInt,
+      actors = item("actors").arr.map(_.str).toSeq,
+      synopsis = item("synopsis").str,
+      posterUrl = item("posterUrl").str
+    ))
 
-      Obj(
-        "userId" -> Str(vote.userId.toString),
-        "ranking" -> rankingJson,
-        "comments" -> commentsJson
-      )
+  /**
+   * Helper: Converts a Movie Case Class into a generic ujson Object.
+   * 
+   * @param m Movie case class
+   * 
+   * @return ujson Object representing the Movie
+   */
+  private def movieToJson(m: Movie): ujson.Obj =
+    movieRequirements(m)
+    ujson.Obj(
+      "id" -> m.id,
+      "title" -> m.title,
+      "director" -> m.director,
+      "year" -> m.year,
+      "actors" -> ujson.Arr.from(m.actors.map(ujson.Str(_))),
+      "synopsis" -> m.synopsis,
+      "posterUrl" -> m.posterUrl
+    )
 
-    private def decodeMovie(json: Value): Movie =
-      val obj = json.obj
-      Movie(
-        id = obj("id").str,
-        title = obj("title").str,
-        director = obj("director").str,
-        year = obj("year").num.toInt,
-        actors = obj("actors").arr.map(_.str).toSeq,
-        synopsis = obj("synopsis").str,
-        posterUrl = obj("posterUrl").str
-      )
+  private def encodeVote(vote: Vote): Value =
+    val rankingJson = Obj.from(
+      vote.ranking.map { case (movie, position) =>
+        movie.id -> Num(position)
+      }
+    )
 
-    private def decodeVote(json: Value): Vote =
-      val obj = json.obj
-      val userId = mkUserId(obj("userId").str)
+    val commentsJson = vote.comments match
+      case Some(commentMap) =>
+        Obj.from(
+          commentMap.map { case (movie, comment) =>
+            movie.id -> Str(comment)
+          }
+        )
+      case None => Null
 
-      val rankingObj = obj("ranking").obj
-      val ranking = rankingObj.map { case (movieId, posJson) =>
-        Movie(movieId, "", "", 0, Seq.empty, "", "") -> posJson.num.toInt
-      }.toMap
+    Obj(
+      "userId" -> Str(vote.userId.toString),
+      "ranking" -> rankingJson,
+      "comments" -> commentsJson
+    )
 
-      val comments =
-        if obj("comments") == Null then None
-        else
-          val commentsObj = obj("comments").obj
-          Some(commentsObj.map { case (movieId, commentJson) =>
-            Movie(movieId, "", "", 0, Seq.empty, "", "") -> commentJson.str
-          }.toMap)
+  private def decodeVote(json: Value): Vote =
+    val obj = json.obj
+    val userId = mkUserId(obj("userId").str)
 
-      Vote(userId, ranking, comments)
+    val rankingObj = obj("ranking").obj
+    val ranking = rankingObj.map { case (movieId, posJson) =>
+      Movie(movieId, "", "", 0, Seq.empty, "", "") -> posJson.num.toInt
+    }.toMap
 
-    private def decodeVoteMethod(str: String): VoteMethod =
-      str match
-        case "Borda"    => VoteMethod.Borda
-        case "Copeland" => VoteMethod.Copeland
-        case "Kemeny"   => VoteMethod.Kemeny
-        case other      => throw DecodingException(s"Invalid vote method: $other")
+    val comments =
+      if obj("comments") == Null then None
+      else
+        val commentsObj = obj("comments").obj
+        Some(commentsObj.map { case (movieId, commentJson) =>
+          Movie(movieId, "", "", 0, Seq.empty, "", "") -> commentJson.str
+        }.toMap)
+
+    Vote(userId, ranking, comments)
+
+  private def decodeVoteMethod(str: String): VoteMethod =
+    str match
+      case "Borda"    => VoteMethod.Borda
+      case "Copeland" => VoteMethod.Copeland
+      case "Kemeny"   => VoteMethod.Kemeny
+      case other      => throw DecodingException(s"Invalid vote method: $other")
 
 end Wire
