@@ -19,7 +19,7 @@ class Logic extends StateMachine[Event, State, View]:
   private val RESULTS_PAUSE_MS = 3000
   private val MIN_PLAYERS = 2
   private val VALID_ROUND_COUNTS = Set(1, 2, 3)
-  private val MOVIE_DB_PATH = "apps/jvm/src/main/resources/movies"
+  private val MOVIE_DB_PATH = "apps/jvm/src/main/resources/movies.json"
 
   // Load movie library at class instantiation
   private val movieLibrary: List[Movie] = Logic.loadMoviesFromDisk(MOVIE_DB_PATH)
@@ -304,32 +304,29 @@ class Logic extends StateMachine[Event, State, View]:
 
 end Logic
 
-// database helpers
-
 object Logic:
 
   /**
-   * Loads all JSON files from the specified directory and converts them to Movies.
+   * Loads the movie library from a single JSON file.
+   * 
+   * @param filePath Path to the JSON database file (e.g., "data/movies.json")
+   * 
+   * @return List of Movie objects loaded from the file
    */
-  def loadMoviesFromDisk(directoryPath: String): List[Movie] =
-    val dir = Paths.get(directoryPath)
+  def loadMoviesFromDisk(filePath: String): List[Movie] =
+    val path = Paths.get(filePath)
 
-    if !Files.exists(dir) || !Files.isDirectory(dir) then
-      println(s"[WARN] Directory $directoryPath not found. Returning empty list.")
+    if !Files.exists(path) then
+      println(s"[WARN] Database file $filePath not found. Returning empty list.")
       return List.empty
 
-    val stream = Files.newDirectoryStream(dir)
     try
-      stream.iterator().asScala
-        .filter(path => path.toString.endsWith(".json"))
-        .map { path =>
-          val jsonString = Files.readString(path, StandardCharsets.UTF_8)
-          val jsonValue = ujson.read(jsonString)
-          Wire.jsonToMovie(jsonValue)
-        }
-        .toList
-    finally
-      stream.close()
+      val jsonString = Files.readString(path, StandardCharsets.UTF_8)
+      Wire.deserializeMovies(jsonString)
+    catch
+      case e: Exception =>
+        println(s"[ERROR] Failed to parse database file: ${e.getMessage}")
+        List.empty
 
   /**
    * Pure function that returns N random movies from the list.
