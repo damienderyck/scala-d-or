@@ -330,6 +330,11 @@ object Logic:
 
   /**
    * Pure function that returns N random movies from the list.
+   * 
+   * @param movies List of Movie objects to select from
+   * @param n Number of random movies to select (default is 5)
+   * 
+   * @return List of N randomly selected Movie objects
    */
   def selectRandomMovies(movies: List[Movie], n: Int = 5): List[Movie] =
     require(n <= movies.size, "Cannot select more movies than available in database")
