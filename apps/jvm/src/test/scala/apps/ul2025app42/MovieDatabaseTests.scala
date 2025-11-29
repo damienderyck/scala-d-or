@@ -78,3 +78,44 @@ class MovieDatabaseTests extends FunSuite:
       Logic.selectRandomMovies(tinyLibrary, 5)
     }
   }
+
+  test("Logic: selectRandomMovies should throw exception if N <= 0") {
+    intercept[IllegalArgumentException] {
+      Logic.selectRandomMovies(tinyLibrary, 0)
+    }
+  }
+
+  test("Wire: serializeMovies should throw exception for empty Movie ID") {
+    val invalidMovie = testMovie.copy(id = "")
+    intercept[IllegalArgumentException] {
+      Wire.serializeMovies(List(invalidMovie))
+    }
+  }
+
+  test("Wire: serializeMovies should throw exception for empty Movie Title") {
+    val invalidMovie = testMovie.copy(title = "")
+    intercept[IllegalArgumentException] {
+      Wire.serializeMovies(List(invalidMovie))
+    }
+  }
+
+  test("Wire: serializeMovies should throw exception for empty Movie Director") {
+    val invalidMovie = testMovie.copy(director = "")
+    intercept[IllegalArgumentException] {
+      Wire.serializeMovies(List(invalidMovie))
+    }
+  }
+
+  test("Wire: serializeMovies should throw exception for empty Movie Synopsis") {
+    val invalidMovie = testMovie.copy(synopsis = "")
+    intercept[IllegalArgumentException] {
+      Wire.serializeMovies(List(invalidMovie))
+    }
+  }
+
+  test("Wire: serializeMovies should throw exception for empty Movie PosterUrl") {
+    val invalidMovie = testMovie.copy(posterUrl = "")
+    intercept[IllegalArgumentException] {
+      Wire.serializeMovies(List(invalidMovie))
+    }
+  }
