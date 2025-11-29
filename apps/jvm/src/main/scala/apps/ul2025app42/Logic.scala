@@ -337,8 +337,8 @@ object Logic:
    * @param n Number of random movies to select (default is 5)
    * 
    * @return List of N randomly selected Movie objects
-   * @throws IllegalArgumentException if n is greater than the size of the movies list
+   * @throws IllegalArgumentException if n is less than or equal to 0 or greater than the size of the movies list
    */
   def selectRandomMovies(movies: List[Movie], n: Int = 5): List[Movie] =
-    require(n <= movies.size, "Cannot select more movies than available in database")
+    require(n > 0 && n <= movies.size, "Cannot select less than or equal to 0 or more movies than available in database")
     scala.util.Random.shuffle(movies).take(n)
