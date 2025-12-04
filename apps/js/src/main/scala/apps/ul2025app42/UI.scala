@@ -91,3 +91,13 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
         p(color := "blue", "Ready to start")
       )
     )
+
+  def renderMovieCard(movie: Movie, onClick: () => Unit, isRanked: Boolean): Frag =
+    div(
+      border := "1px solid #ddd", margin := "5px 0", padding := "5px", cursor := "pointer", backgroundColor := "white",
+      onclick := onClick,
+      display := "flex", alignItems := "center", style := "gap: 10px"
+    )(
+      img(src := movie.posterUrl, height := "50px", width := "35px", style := "object-fit: cover"),
+      div(div(fontWeight := "bold", movie.title), div(fontSize := "0.8em", s"${movie.director}"))
+    )
