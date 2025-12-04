@@ -26,6 +26,8 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
     view match
       case v: LobbyView => renderLobby(v)
       case v: RankingView      => renderRanking(v)
+      case v: RoundResultsView => renderRoundResults(v)
+      case v: FinalResultsView => renderFinalResults(v)
 
   def renderLobby(v: LobbyView): Frag =
     div(cls := "container")(
@@ -163,3 +165,9 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
       img(src := movie.posterUrl, height := "50px", width := "35px", style := "object-fit: cover"),
       div(div(fontWeight := "bold", movie.title), div(fontSize := "0.8em", s"${movie.director}"))
     )
+
+  def renderRoundResults(v: RoundResultsView): Frag =
+    div(textAlign := "center")(h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
+
+  def renderFinalResults(v: FinalResultsView): Frag =
+    div(textAlign := "center")(h1("WINNER"), h2(v.ultimateWinner.title), img(src := v.ultimateWinner.posterUrl, height := "300px"), h3("Game Over"))
