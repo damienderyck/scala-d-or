@@ -270,5 +270,86 @@
         ],
         "synopsis": "Gulliver washes ashore on Lilliput and attempts to prevent war between that tiny kingdom and its equally-miniscule rival, Blefiscu, as well as smooth the way for the romance between the Princess and Prince of the opposing lands. In this he is alternately aided and hampered by the Lilliputian town crier and general fussbudget, Gabby. A life-threatening situation develops when the bumbling trio of Blefiscu spies, Sneak, Snoop, and Snitch, manage to steal Gulliver’s pistol.",
         "posterUrl": "https://a.ltrbxd.com/resized/film-poster/2/2/5/6/5/22565-gulliver-s-travels-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0019422",
+        "title": "Steamboat Willie",
+        "director": "Walt Disney",
+        "year": 1928,
+        "actors": [
+            "Walt Disney"
+        ],
+        "synopsis": "Mickey Mouse, piloting a steamboat, delights his passenger, Minnie Mouse, by making musical instruments out of the menagerie on deck.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/1/2/4/0/2/12402-steamboat-willie-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0057569",
+        "title": "The Terror",
+        "director": "Roger Corman",
+        "year": 1963,
+        "actors": [
+            "Boris Karloff",
+            "Jack Nicholson",
+            "Sandra Knight"
+        ],
+        "synopsis": "Lt. Andre Duvalier awakens on a beach to the sight of a strange woman who leads him to the gothic, towering castle that serves as home to an eerie baron.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/3/0/9/8/7/30987-the-terror-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0016220",
+        "title": "The Phantom of the Opera",
+        "director": "Rupert Julian",
+        "year": 1925,
+        "actors": [
+            "Lon Chaney",
+            "Mary Philbin",
+            "Norman Kerry"
+        ],
+        "synopsis": "The deformed Phantom who haunts the Paris Opera House causes murder and mayhem in an attempt to make the woman he loves a star.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/5/1/1/9/9/51199-the-phantom-of-the-opera-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0022100",
+        "title": "M",
+        "director": "Fritz Lang",
+        "year": 1931,
+        "actors": [
+            "Peter Lorre",
+            "Ellen Widmann",
+            "Inge Landgut"
+        ],
+        "synopsis": "In this classic German thriller, Hans Beckert, a serial killer who preys on children, becomes the focus of a massive Berlin police manhunt. Beckert’s heinous crimes are so repellant and disruptive to city life that he is even targeted by others in the seedy underworld network. With both cops and criminals in pursuit, the murderer soon realizes that people are on his trail, sending him into a tense, panicked attempt to escape justice.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/5/1/3/2/0/51320-m-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0036444",
+        "title": "To Duck or... Not to Duck",
+        "director": "Chuck Jones",
+        "year": 1943,
+        "actors": [
+            "Mel Blanc",
+            "Arthur Q. Bryan"
+        ],
+        "synopsis": "Daffy challenges duckhunter Elmer to a boxing match, rigged in his favor with the collusion of the duck referee. In the stands, Elmer’s dog Larrimore suspects that something funny is going on, but he’s drowned out by Daffy’s all-duck cheering section.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/1/4/6/9/6/8/146968-to-duck-or-not-to-duck-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0063350",
+        "title": "Night of the Living Dead",
+        "director": "George A. Romero",
+        "year": 1968,
+        "actors": [
+            "Duane Jones",
+            "Judith O'Dea",
+            "Karl Hardman"
+        ],
+        "synopsis": "A ragtag group barricade themselves in an old Pennsylvania farmhouse to remain safe from a horde of flesh-eating ghouls ravaging the Northeast.",
+        "posterUrl": "https://a.ltrbxd.com/resized/sm/upload/mj/ua/dq/ml/faPfcZ181gWmCoMbal7bAXFPFh9-0-2000-0-3000-crop.jpg"
     }
 ]
