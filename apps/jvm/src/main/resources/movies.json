@@ -148,7 +148,7 @@
 
     {
         "id": "tt3268458",
-        "Title": "The Internet's Own Boy: The Story of Aaron Swartz",
+        "title": "The Internet's Own Boy: The Story of Aaron Swartz",
         "director": "Brian Knappenberger",
         "year": 2014,
         "actors": [
@@ -182,9 +182,93 @@
         "actors": [
             "David Bollier",
             "James Boyle",
-            "Benjamin Co,riat"
+            "Benjamin Coriat"
         ],
         "synopsis": "“Hacking for the Commons”, this 87 minute long documentary takes us to meet with those who, from India to the United States via Europe, are experimenting with the emancipation tools of “free software” in order to bring concrete solutions in a multitude of fields in which collective practices known as “open” - thus “non-proprietary” - are spreading : in agriculture, with “free” seeds, in health, with Open Source medicines, or in education, thanks to a free access to knowledge…",
         "posterUrl": "https://a.ltrbxd.com/resized/film-poster/7/4/9/3/7/6/749376-hacking-for-the-commons-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0029855",
+        "title": "Algiers",
+        "director": "John Cromwell",
+        "year": 1938,
+        "actors": [
+            "Charles Boyer",
+            "Hedy Lamarr",
+            "Sigrid Gurie"
+        ],
+        "synopsis": "Pepe Le Moko is a notorious thief, who escaped from France. Since his escape, Moko has become a resident and leader of the immense Casbah of Algiers. French officials arrive insisting on Pepe’s capture are met with unfazed local detectives, led by Inspector Slimane, who are biding their time. Meanwhile, Pepe meets the beautiful Gaby, which arouses the jealousy of Ines.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/3/7/7/6/5/37765-algiers-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0042209",
+        "title": "At War with the Army",
+        "director": "Hal Walker",
+        "year": 1950,
+        "actors": [
+            "Dean Martin",
+            "Jerry Lewis",
+            "Mike Kellin"
+        ],
+        "synopsis": "Two former nightclub partners are now enlisted in the Army. Sergeant Puccinelli ranks above his former partner, Private First Class Korwin. Puccinelli is desperately trying to get transferred from his dull job to active duty overseas. Meanwhile, all Korwin wants is a pass to see his wife and new baby.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/3/7/4/3/3/37433-at-war-with-the-army-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0055830",
+        "title": "Carnival of Souls",
+        "director": "Herk Harvey",
+        "year": 1962,
+        "actors": [
+            "Candace Hilligoss",
+            "Frances Feist",
+            "Sidney Berger"
+        ],
+        "synopsis": "Mary Henry ends up the sole survivor of a fatal car accident through mysterious circumstances. Trying to put the incident behind her, she moves to Utah and takes a job as a church organist. But her fresh start is interrupted by visions of a fiendish man. As the visions begin to occur more frequently, Mary finds herself drawn to the deserted carnival on the outskirts of town. The strangely alluring carnival may hold the secret to her tragic past.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/4/1/8/3/8/41838-carnival-of-souls-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0042367",
+        "title": "Cyrano de Bergerac",
+        "director": "Michael Gordon",
+        "year": 1950,
+        "actors": [
+            "José Ferrer",
+            "Mala Powers",
+            "William Prince"
+        ],
+        "synopsis": "France, 1640. Cyrano, the charismatic swordsman-poet with the absurd nose, hopelessly loves the beauteous Roxane; she, in turn, confesses to Cyrano her love for the handsome but tongue-tied Christian. The chivalrous Cyrano sets up with Christian an innocent deception, with tragic results.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/2/1/7/6/2/21762-cyrano-de-bergerac-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0037576",
+        "title": "Captain Kidd",
+        "director": "Rowland V. Lee",
+        "year": 1945,
+        "actors": [
+            "Charles Laughton",
+            "Randolph Scott",
+            "Barbara Britton"
+        ],
+        "synopsis": "Cutthroat pirate William Kidd captures Admiral Blayne’s treasure ship and hides the bounty in a cave. Three years later, Kidd, posing as a respectable merchant captain, offers his services to the King of England. Seeking a social position, Kidd also negotiates for Blayne’s title and lands, provided he can prove Blayne was associated with piracy. Launched upon his royal mission, Kidd is unaware that Blayne’s son Adam is among the crew, determined to clear his father’s name.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/4/2/4/0/1/42401-captain-kidd-0-2000-0-3000-crop.jpg"
+    },
+
+    {
+        "id": "tt0031397",
+        "title": "Gulliver's Travels",
+        "director": "Dave Fleischer",
+        "year": 1939,
+        "actors": [
+            "Jessica Dragonette",
+            "Lanny Ross",
+            "Pinto Colvig"
+        ],
+        "synopsis": "Gulliver washes ashore on Lilliput and attempts to prevent war between that tiny kingdom and its equally-miniscule rival, Blefiscu, as well as smooth the way for the romance between the Princess and Prince of the opposing lands. In this he is alternately aided and hampered by the Lilliputian town crier and general fussbudget, Gabby. A life-threatening situation develops when the bumbling trio of Blefiscu spies, Sneak, Snoop, and Snitch, manage to steal Gulliver’s pistol.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/2/2/5/6/5/22565-gulliver-s-travels-0-2000-0-3000-crop.jpg"
     }
 ]
