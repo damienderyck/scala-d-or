@@ -146,7 +146,7 @@ class Logic extends StateMachine[Event, State, View]:
     else if state.players.size < MIN_PLAYERS then
       Failure(IllegalMoveException(s"Need at least $MIN_PLAYERS players to start"))
     else
-      val movies = selectRandomMovies(MOVIES_PER_ROUND)
+      val movies = Logic.selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, Set.empty)
       val newState = state.copy(
         currentPhase = GamePhase.RoundActive,
         currentRoundNumber = 1,
@@ -241,7 +241,8 @@ class Logic extends StateMachine[Event, State, View]:
 
     // More regular rounds to play
     else if state.currentRoundNumber < totalRounds then
-      val movies = selectRandomMovies(MOVIES_PER_ROUND)
+      val previousMovies = state.roundHistory.flatMap(_.movies).toSet
+      val movies = Logic.selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, previousMovies)
       state.copy(
         currentPhase = GamePhase.RoundActive,
         currentRoundNumber = state.currentRoundNumber + 1,
@@ -296,11 +297,6 @@ class Logic extends StateMachine[Event, State, View]:
 
     Vote(vote.userId, resolvedRanking, resolvedComments)
 
-  /**
-   * Selects N random movies from the library.
-   */
-  private def selectRandomMovies(n: Int): Seq[Movie] =
-    Logic.selectRandomMovies(movieLibrary, n)
 
 end Logic
 
@@ -326,14 +322,16 @@ object Logic:
         List.empty
 
   /**
-   * Pure function that returns N random movies from the list.
+   * Pure function that returns N random movies from the list, excluding specified movies.
    * 
    * @param movies List of Movie objects to select from
    * @param n Number of random movies to select (default is 5)
+   * @param exclude Set of movies to exclude from selection
    * 
    * @return List of N randomly selected Movie objects
-   * @throws IllegalArgumentException if n is less than or equal to 0 or greater than the size of the movies list
+   * @throws IllegalArgumentException if n is less than or equal to 0 or greater than the size of the available movies
    */
-  def selectRandomMovies(movies: List[Movie], n: Int = 5): List[Movie] =
-    require(n > 0 && n <= movies.size, "Cannot select less than or equal to 0 or more movies than available in database")
-    scala.util.Random.shuffle(movies).take(n)
+  def selectRandomMovies(movies: List[Movie], n: Int = 5, exclude: Set[Movie] = Set.empty): List[Movie] =
+    val availableMovies = movies.filterNot(exclude.contains)
+    require(n > 0 && n <= availableMovies.size, s"Cannot select $n movies from ${availableMovies.size} available movies (total: ${movies.size}, excluded: ${exclude.size})")
+    scala.util.Random.shuffle(availableMovies).take(n)
