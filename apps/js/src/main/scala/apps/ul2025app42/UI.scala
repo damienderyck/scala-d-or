@@ -15,7 +15,7 @@ object UI extends WSClientApp:
     new UIInstance(userId, sendMessage, target)
 
 class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Target)
-    extends WebClientAppInstance[Event, View](userId, sendMessage, target):
+  extends WebClientAppInstance[Event, View](userId, sendMessage, target):
 
   override val wire = apps.ul2025app42.Wire
   private var currentRanking: List[Movie] = List.empty
@@ -24,63 +24,71 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
 
   override def render(userId: UserId, view: View): Frag =
     view match
-      case v: LobbyView => renderLobby(v)
+      case v: LobbyView        => renderLobby(v)
       case v: RankingView      => renderRanking(v)
       case v: RoundResultsView => renderRoundResults(v)
       case v: FinalResultsView => renderFinalResults(v)
 
   def renderLobby(v: LobbyView): Frag =
-    div(cls := "container")(
-      h1("Movie Night Lobby"),
+    div(cls := "container", display := "flex", flexDirection := "column", alignItems := "center")(
       div(
-        border := "1px solid #ddd", padding := "10px", borderRadius := "5px",
-        h3("Players connected:"),
-        if v.players.isEmpty then p(i("Waiting for players..."))
-        else ul(for p <- v.players yield li(p.toString))
+        backgroundColor := "red", color := "white", width := "100%",
+        padding := "10px", textAlign := "center", fontWeight := "bold", fontSize := "1.5em",
+        "Cherry-pick 🍒"
       ),
-      hr(),
-      if v.isCreator then renderCreatorControls(v) else renderWaitingScreen(v)
+      br(),
+      if v.isCreator then renderCreatorControls(v) else renderWaitingScreen(v),
+      div(marginTop := "20px", color := "#666", fontSize := "0.9em")(
+        p(i(s"Players connected: ${v.players.mkString(", ")}"))
+      )
     )
 
   def renderCreatorControls(v: LobbyView): Frag =
     val currentRounds = v.configuration.map(_.numRounds).getOrElse(1)
     val currentMethod = v.configuration.map(_.voteMethod).getOrElse(VoteMethod.Borda)
-    div(padding := "15px", backgroundColor := "#f8f9fa", borderRadius := "8px")(
-      h3("Configuration"),
-      div(marginBottom := "10px")(
-        label(fontWeight := "bold", "Method: "),
-        select(
-          onchange := { (e: dom.Event) =>
-            val mStr = e.target.asInstanceOf[dom.html.Select].value
-            val m = mStr match
-              case "Borda" => VoteMethod.Borda
-              case "Copeland" => VoteMethod.Copeland
-              case "Kemeny" => VoteMethod.Kemeny
-            sendEvent(Event.ConfigureGame(currentRounds, m))
-          }
-        )(
-          option(value := "Borda", if currentMethod == VoteMethod.Borda then selected := true else (), "Borda Count"),
-          option(value := "Copeland", if currentMethod == VoteMethod.Copeland then selected := true else (), "Copeland Method"),
-          option(value := "Kemeny", if currentMethod == VoteMethod.Kemeny then selected := true else (), "Kemeny-Young")
-        )
+    
+    def radioBtn(labelTxt: String, method: VoteMethod) =
+      div(marginBottom := "5px")(
+        input(
+          `type` := "radio", name := "voteMethod", cursor := "pointer",
+          if currentMethod == method then checked := true else (),
+          onchange := { () => sendEvent(Event.ConfigureGame(currentRounds, method)) }
+        ),
+        label(marginLeft := "8px", cursor := "pointer", labelTxt)
+      )
+
+    div(
+      border := "3px solid #3b82f6", padding := "20px", borderRadius := "5px",
+      width := "500px", maxWidth := "90%", backgroundColor := "white"
+    )(
+      h2(color := "#0ea5e9", margin := "0 0 15px 0", "Choose your suffrage method :"),
+      div(id := "suffrage-selector")(
+        p(fontWeight := "bold", "Select Voting Method:"),
+        radioBtn("Borda Count", VoteMethod.Borda),
+        radioBtn("Copeland method", VoteMethod.Copeland),
+        radioBtn("Kemeny-Young Rule", VoteMethod.Kemeny)
       ),
-      div(marginBottom := "10px")(
-        label(fontWeight := "bold", "Rounds: "),
-        select(
-          onchange := { (e: dom.Event) =>
-            val r = e.target.asInstanceOf[dom.html.Select].value.toInt
-            sendEvent(Event.ConfigureGame(r, currentMethod))
-          }
-        )(
-          option(value := "1", if currentRounds == 1 then selected := true else (), "1 Round"),
-          option(value := "2", if currentRounds == 2 then selected := true else (), "2 Rounds"),
-          option(value := "3", if currentRounds == 3 then selected := true else (), "3 Rounds")
+      hr(borderTop := "1px dashed #ccc", margin := "15px 0"),
+      div(display := "flex", justifyContent := "space-between", alignItems := "center")(
+        div(
+          label(fontWeight := "bold", marginRight := "10px", "Rounds:"),
+          select(
+            padding := "5px",
+            onchange := { (e: dom.Event) =>
+              val r = e.target.asInstanceOf[dom.html.Select].value.toInt
+              sendEvent(Event.ConfigureGame(r, currentMethod))
+            }
+          )(
+            option(value := "1", if currentRounds == 1 then selected := true else (), "1 Round"),
+            option(value := "2", if currentRounds == 2 then selected := true else (), "2 Rounds"),
+            option(value := "3", if currentRounds == 3 then selected := true else (), "3 Rounds")
+          )
+        ),
+        button(
+          padding := "8px 20px", backgroundColor := "#ddd", border := "1px solid #999",
+          borderRadius := "3px", cursor := "pointer", fontWeight := "bold",
+          onclick := { () => sendEvent(Event.StartGame) }, "Vote!"
         )
-      ),
-      br(),
-      button(
-        padding := "10px", backgroundColor := "green", color := "white", border := "none", cursor := "pointer",
-        onclick := { () => sendEvent(Event.StartGame) }, "START GAME"
       )
     )
 
