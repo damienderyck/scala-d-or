@@ -43,20 +43,16 @@ class MovieDatabaseTests extends FunSuite:
     assertEquals(restoredList, tinyLibrary)
   }
 
-  test("Logic: loadMoviesFromDisk should read a single database file correctly") {
-    withTempDir { tempPath =>
-      val dbPath = Paths.get(tempPath, "movies.json")
-      val jsonString = Wire.serializeMovies(tinyLibrary)
-      Files.write(dbPath, jsonString.getBytes(StandardCharsets.UTF_8))
-      val loadedMovies = Logic.loadMoviesFromDisk(dbPath.toString)
+  test("Logic: loadMoviesFromDisk should read movies from resources") {
+    val loadedMovies = Logic.loadMoviesFromDisk("movies.json")
 
-      assertEquals(loadedMovies.size, tinyLibrary.size)
-      assertEquals(loadedMovies.toSet, tinyLibrary.toSet)
-    }
+    assert(loadedMovies.nonEmpty)
+    assertEquals(loadedMovies.head.title, "A Trip to the Moon")
   }
 
   test("Logic: loadMoviesFromDisk should return empty list for missing file") {
     val result = Logic.loadMoviesFromDisk("path/that/does/not/exist/movies.json")
+    
     assertEquals(result, List.empty[Movie])
   }
         
