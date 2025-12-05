@@ -19,10 +19,10 @@ class Logic extends StateMachine[Event, State, View]:
   private val RESULTS_PAUSE_MS = 3000
   private val MIN_PLAYERS = 2
   private val VALID_ROUND_COUNTS = Set(1, 2, 3)
-  private val MOVIE_DB_PATH = "apps/jvm/src/main/resources/movies.json"
+  private val MOVIE_DB_NAME = "movies.json"
 
   // Load movie library at class instantiation
-  private val movieLibrary: List[Movie] = Logic.loadMoviesFromDisk(MOVIE_DB_PATH)
+  private val movieLibrary: List[Movie] = Logic.loadMoviesFromDisk(MOVIE_DB_NAME)
 
   val appInfo: AppInfo = AppInfo(
     id = "ul2025app42",
@@ -309,21 +309,16 @@ object Logic:
   /**
    * Loads the movie library from a single JSON file.
    * 
-   * @param filePath Path to the JSON database file (e.g., "data/movies.json")
+   * @param fileName Name of the JSON database file (e.g., "movies.json")
    * 
    * @return List of Movie objects loaded from the file
-   * @throws IllegalArgumentException if filePath is empty
+   * @throws IllegalArgumentException if fileName is empty
    */
-  def loadMoviesFromDisk(filePath: String): List[Movie] =
-    require(filePath.nonEmpty, "File path cannot be empty")
-    val path = Paths.get(filePath)
-
-    if !Files.exists(path) then
-      println(s"[WARN] Database file $filePath not found. Returning empty list.")
-      return List.empty
-
+  def loadMoviesFromDisk(fileName: String): List[Movie] =
+    require(fileName.nonEmpty, "File name cannot be empty")
     try
-      val jsonString = Files.readString(path, StandardCharsets.UTF_8)
+      val resourceStream = getClass.getClassLoader.getResourceAsStream(fileName)
+      val jsonString = scala.io.Source.fromInputStream(resourceStream).mkString
       Wire.deserializeMovies(jsonString)
     catch
       case e: Exception =>
