@@ -22,7 +22,7 @@ class Logic extends StateMachine[Event, State, View]:
   private val MOVIE_DB_NAME = "movies.json"
 
   // Load movie library at class instantiation
-  private val movieLibrary: List[Movie] = Logic.loadMoviesFromDisk(MOVIE_DB_NAME)
+  private val movieLibrary: List[Movie] = loadMoviesFromDisk(MOVIE_DB_NAME)
 
   val appInfo: AppInfo = AppInfo(
     id = "ul2025app42",
@@ -109,8 +109,6 @@ class Logic extends StateMachine[Event, State, View]:
           voteMethod = state.voteMethod.get
         )
 
-
-  // helpers
   /**
    * Handle ConfigureGame event - only creator can set rounds and vote method.
    */
@@ -146,7 +144,7 @@ class Logic extends StateMachine[Event, State, View]:
     else if state.players.size < MIN_PLAYERS then
       Failure(IllegalMoveException(s"Need at least $MIN_PLAYERS players to start"))
     else
-      val movies = Logic.selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, Set.empty)
+      val movies = selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, Set.empty)
       val newState = state.copy(
         currentPhase = GamePhase.RoundActive,
         currentRoundNumber = 1,
@@ -242,7 +240,7 @@ class Logic extends StateMachine[Event, State, View]:
     // More regular rounds to play
     else if state.currentRoundNumber < totalRounds then
       val previousMovies = state.roundHistory.flatMap(_.movies).toSet
-      val movies = Logic.selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, previousMovies)
+      val movies = selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, previousMovies)
       state.copy(
         currentPhase = GamePhase.RoundActive,
         currentRoundNumber = state.currentRoundNumber + 1,
@@ -297,11 +295,6 @@ class Logic extends StateMachine[Event, State, View]:
 
     Vote(vote.userId, resolvedRanking, resolvedComments)
 
-
-end Logic
-
-object Logic:
-
   /**
    * Loads the movie library from a single JSON file.
    * 
@@ -335,3 +328,5 @@ object Logic:
     val availableMovies = movies.filterNot(exclude.contains)
     require(n > 0 && n <= availableMovies.size, s"Cannot select $n movies from ${availableMovies.size} available movies (total: ${movies.size}, excluded: ${exclude.size})")
     scala.util.Random.shuffle(availableMovies).take(n)
+
+end Logic
