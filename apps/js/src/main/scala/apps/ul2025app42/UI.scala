@@ -21,6 +21,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
   private var currentRanking: List[Movie] = List.empty
   private var currentComments: Map[String, String] = Map.empty
   private var lastRoundSeen: Int = -1
+  private var errorMessage: Option[String] = None
 
   override def render(userId: UserId, view: View): Frag =
     view match
@@ -109,70 +110,111 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
       lastRoundSeen = v.roundNumber
 
     div(cls := "container")(
-      h2(s"Round ${v.roundNumber}"),
-      if v.hasSubmitted then div(textAlign := "center", color := "green")(h1("✅"), p("Vote Submitted! Waiting..."))
-      else renderInteractiveVoting(v)
+      if v.hasSubmitted then 
+        div(textAlign := "center", color := "green", marginTop := "50px")(h1("✅"), p("Vote Submitted! Waiting for others..."))
+      else 
+        renderInteractiveVoting(v)
     )
 
   def renderInteractiveVoting(v: RankingView): Frag =
-    div(id := "voting-interface")(
-      p("Click movies to rank them (1 to 5)."),
-      div(display := "flex", justifyContent := "space-between", style := "gap: 20px")(
-        div(width := "48%", border := "1px solid #ccc", padding := "10px")(
-          h3("Available"),
-          for movie <- v.movies.filterNot(m => currentRanking.exists(_.id == m.id)) yield
-            renderMovieCard(movie, onClick = () => { 
-              currentRanking = currentRanking :+ movie
-              refreshUI(v) 
-            }, isRanked = false)
-        ),
-        div(width := "48%", border := "2px solid #007bff", padding := "10px", backgroundColor := "#f0f8ff")(
-          h3("My Ranking"),
-          if currentRanking.isEmpty then p(i("Empty...")) else (),
-          for (movie, index) <- currentRanking.zipWithIndex yield
-            div(marginBottom := "10px")(
-              b(s"#${index + 1} "),
-              renderMovieCard(movie, onClick = () => { 
-                currentRanking = currentRanking.filterNot(_.id == movie.id)
-                refreshUI(v)
-              }, isRanked = true),
-              input(`type` := "text", placeholder := "Comment...", width := "90%", value := currentComments.getOrElse(movie.id, ""), oninput := { (e: dom.Event) =>
-                val txt = e.target.asInstanceOf[dom.html.Input].value
-                currentComments = currentComments + (movie.id -> txt)
-              })
-            )
-        )
+    def onMovieClick(movie: Movie): Unit =
+      if !currentRanking.exists(_.id == movie.id) && currentRanking.size < 5 then
+        errorMessage = None 
+        currentRanking = currentRanking :+ movie
+        refreshUI(v)
+
+    def onReset(): Unit =
+      currentRanking = List.empty
+      currentComments = Map.empty
+      errorMessage = None
+      refreshUI(v)
+
+    def checkAndSubmit(): Unit =
+      if currentRanking.size == 5 then
+        errorMessage = None
+        refreshUI(v)
+        submitVote()
+      else
+        errorMessage = Some(s"You must select 5 movies! (Currently: ${currentRanking.size})")
+        refreshUI(v)
+
+    div(id := "voting-interface", textAlign := "center")(
+      div(
+        style := "background-color: red; color: white; padding: 5px; font-weight: bold; border-radius: 5px; display: inline-block; margin-bottom: 20px;",
+        "Cherry-pick 🍒"
       ),
-      div(marginTop := "20px", textAlign := "center")(
+      h3(marginBottom := "5px", "Click Posters to Rank Your Top 5"),
+
+      div(
+        style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px;"
+      )(
+        for movie <- v.movies yield
+          val rankIndex = currentRanking.indexWhere(_.id == movie.id)
+          val isRanked = rankIndex >= 0
+          div(
+            style := "display: inline-block; width: 120px; vertical-align: top; margin: 10px; position: relative; cursor: pointer;",
+            onclick := { () => onMovieClick(movie) },
+            opacity := (if isRanked || currentRanking.size < 5 then "1" else "0.5")
+          )(
+            if isRanked then
+              div(
+                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: red; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
+                (rankIndex + 1).toString
+              )
+            else (),
+            div(
+              style := "height: 180px; background-color: #222; color: white; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 4px 8px rgba(0,0,0,0.2);",
+              img(src := movie.posterUrl, style := "width: 100%; height: 100%; object-fit: cover;"),
+              div(
+                style := "padding: 5px; text-align: center; font-size: 0.8em; background-color: rgba(0,0,0,0.7); width: 100%;",
+                movie.title
+              )
+            )
+          )
+      ),
+
+      br(),
+      div(height := "20px", marginBottom := "10px")( 
+        errorMessage.map(msg => 
+          p(color := "red", fontWeight := "bold", margin := "0", msg)
+        ).getOrElse(span())
+      ),
+
+      div(style := "margin-top: 10px; text-align: center;")( 
         button(
-          padding := "10px 20px", disabled := currentRanking.size < 5,
-          backgroundColor := (if currentRanking.size == 5 then "#007bff" else "#ccc"), color := "white", border := "none",
-          onclick := { () => if currentRanking.size == 5 then submitVote() },
-          if currentRanking.size < 5 then s"Pick ${5 - currentRanking.size} more" else "SUBMIT"
+          style := "padding: 10px 20px; background-color: white; border: 1px solid #ccc; cursor: pointer; margin-right: 10px;",
+          onclick := { () => onReset() }, "Reset Ranks"
+        ),
+        button(
+          id := "submit-btn",
+          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == 5 then "red" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
+          onclick := { () => checkAndSubmit() },
+          "Submit Ranking"
         )
       )
     )
 
   def refreshUI(v: RankingView): Unit =
     val el = dom.document.getElementById("voting-interface")
-    if el != null then 
+    if el != null then
       val newContent = renderInteractiveVoting(v).render
       el.replaceWith(newContent)
 
   def submitVote(): Unit =
-    val rankingMap = currentRanking.zipWithIndex.map { case (m, i) => m -> (i + 1) }.toMap
-    val commentsMap = currentComments.flatMap { case (mid, txt) => currentRanking.find(_.id == mid).map(m => m -> txt) }
-    sendEvent(Event.SubmitRanking(rankingMap, if commentsMap.isEmpty then None else Some(commentsMap)))
+    dom.console.log("Sending vote")
+    try
+      val rankingMap: Map[Movie, Int] = currentRanking.zipWithIndex.map { case (m, i) => m -> (i + 1) }.toMap
+      val commentsMap: Map[Movie, String] = currentComments.flatMap { case (movieId, txt) =>
+        currentRanking.find(_.id == movieId).map(m => m -> txt)
+      }.toMap
+      val commentsPayload = if commentsMap.isEmpty then None else Some(commentsMap)
 
-  def renderMovieCard(movie: Movie, onClick: () => Unit, isRanked: Boolean): Frag =
-    div(
-      border := "1px solid #ddd", margin := "5px 0", padding := "5px", cursor := "pointer", backgroundColor := "white",
-      onclick := onClick,
-      display := "flex", alignItems := "center", style := "gap: 10px"
-    )(
-      img(src := movie.posterUrl, height := "50px", width := "35px", style := "object-fit: cover"),
-      div(div(fontWeight := "bold", movie.title), div(fontSize := "0.8em", s"${movie.director}"))
-    )
+      sendEvent(Event.SubmitRanking(rankingMap, commentsPayload))
+
+    catch
+      case e: Throwable =>
+        dom.console.error("CRITICAL ERROR: " + e.getMessage)
+        e.printStackTrace()
 
   def renderRoundResults(v: RoundResultsView): Frag =
     div(textAlign := "center")(h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
