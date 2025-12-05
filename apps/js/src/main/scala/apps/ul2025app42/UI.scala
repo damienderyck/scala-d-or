@@ -1,10 +1,231 @@
 package apps.ul2025app42
 
-/**
- * UI implementation for the movie voting game.
- *
- * TODO: Implement by Swann
- */
-object UI:
-  // Placeholder - to be implemented
-  def placeholder(): Unit = ()
+import cs214.webapp.*
+import cs214.webapp.client.*
+import cs214.webapp.client.graphics.WebClientAppInstance
+import scalatags.JsDom.all.*
+import org.scalajs.dom
+import scala.scalajs.js.annotation.JSExportTopLevel
+
+@JSExportTopLevel("ul2025app42_html")
+object UI extends WSClientApp:
+  def appId: String = "ul2025app42"
+  def uiId: String = "html"
+  def init(userId: UserId, sendMessage: ujson.Value => Unit, target: Target): ClientAppInstance =
+    new UIInstance(userId, sendMessage, target)
+
+class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Target)
+  extends WebClientAppInstance[Event, View](userId, sendMessage, target):
+
+  override val wire = apps.ul2025app42.Wire
+  private var currentRanking: List[Movie] = List.empty
+  private var currentComments: Map[String, String] = Map.empty
+  private var lastRoundSeen: Int = -1
+  private var errorMessage: Option[String] = None
+
+  override def render(userId: UserId, view: View): Frag =
+    view match
+      case v: LobbyView        => renderLobby(v)
+      case v: RankingView      => renderRanking(v)
+      case v: RoundResultsView => renderRoundResults(v)
+      case v: FinalResultsView => renderFinalResults(v)
+
+  def renderLobby(v: LobbyView): Frag =
+    div(cls := "container", display := "flex", flexDirection := "column", alignItems := "center")(
+      div(
+        backgroundColor := "red", color := "white", width := "100%",
+        padding := "10px", textAlign := "center", fontWeight := "bold", fontSize := "1.5em",
+        "Cherry-pick 🍒"
+      ),
+      br(),
+      if v.isCreator then renderCreatorControls(v) else renderWaitingScreen(v),
+      div(marginTop := "20px", color := "#666", fontSize := "0.9em")(
+        p(i(s"Players connected: ${v.players.mkString(", ")}"))
+      )
+    )
+
+  def renderCreatorControls(v: LobbyView): Frag =
+    val currentRounds = v.configuration.map(_.numRounds).getOrElse(1)
+    val currentMethod = v.configuration.map(_.voteMethod).getOrElse(VoteMethod.Borda)
+    
+    def radioBtn(labelTxt: String, method: VoteMethod) =
+      div(marginBottom := "5px")(
+        input(
+          `type` := "radio", name := "voteMethod", cursor := "pointer",
+          if currentMethod == method then checked := true else (),
+          onchange := { () => sendEvent(Event.ConfigureGame(currentRounds, method)) }
+        ),
+        label(marginLeft := "8px", cursor := "pointer", labelTxt)
+      )
+
+    div(
+      border := "3px solid #3b82f6", padding := "20px", borderRadius := "5px",
+      width := "500px", maxWidth := "90%", backgroundColor := "white"
+    )(
+      h2(color := "#0ea5e9", margin := "0 0 15px 0", "Choose your suffrage method :"),
+      div(id := "suffrage-selector")(
+        p(fontWeight := "bold", "Select Voting Method:"),
+        radioBtn("Borda Count", VoteMethod.Borda),
+        radioBtn("Copeland method", VoteMethod.Copeland),
+        radioBtn("Kemeny-Young Rule", VoteMethod.Kemeny)
+      ),
+      hr(borderTop := "1px dashed #ccc", margin := "15px 0"),
+      div(display := "flex", justifyContent := "space-between", alignItems := "center")(
+        div(
+          label(fontWeight := "bold", marginRight := "10px", "Rounds:"),
+          select(
+            padding := "5px",
+            onchange := { (e: dom.Event) =>
+              val r = e.target.asInstanceOf[dom.html.Select].value.toInt
+              sendEvent(Event.ConfigureGame(r, currentMethod))
+            }
+          )(
+            option(value := "1", if currentRounds == 1 then selected := true else (), "1 Round"),
+            option(value := "2", if currentRounds == 2 then selected := true else (), "2 Rounds"),
+            option(value := "3", if currentRounds == 3 then selected := true else (), "3 Rounds")
+          )
+        ),
+        button(
+          padding := "8px 20px", backgroundColor := "#ddd", border := "1px solid #999",
+          borderRadius := "3px", cursor := "pointer", fontWeight := "bold",
+          onclick := { () => sendEvent(Event.StartGame) }, "Vote!"
+        )
+      )
+    )
+
+  def renderWaitingScreen(v: LobbyView): Frag =
+    div(
+      if v.waitingForCreator then p(i("Waiting for host..."))
+      else div(
+        p(b("Configured!")),
+        ul(li(s"Rounds: ${v.configuration.map(_.numRounds).getOrElse("?")}"), li(s"Method: ${v.configuration.map(_.voteMethod).getOrElse("?")}")),
+        p(color := "blue", "Ready to start")
+      )
+    )
+
+  def renderRanking(v: RankingView): Frag =
+    if v.roundNumber != lastRoundSeen then
+      currentRanking = List.empty
+      currentComments = Map.empty
+      lastRoundSeen = v.roundNumber
+
+    div(cls := "container")(
+      if v.hasSubmitted then 
+        div(textAlign := "center", color := "green", marginTop := "50px")(h1("✅"), p("Vote Submitted! Waiting for others..."))
+      else 
+        renderInteractiveVoting(v)
+    )
+
+  def renderInteractiveVoting(v: RankingView): Frag =
+
+    val maxSelectable = Math.min(5, v.movies.size)
+
+    def onMovieClick(movie: Movie): Unit =
+      if !currentRanking.exists(_.id == movie.id) && currentRanking.size < maxSelectable then
+        errorMessage = None 
+        currentRanking = currentRanking :+ movie
+        refreshUI(v)
+
+    def onReset(): Unit =
+      currentRanking = List.empty
+      currentComments = Map.empty
+      errorMessage = None
+      refreshUI(v)
+
+    def checkAndSubmit(): Unit =
+      if currentRanking.size == maxSelectable then
+        errorMessage = None
+        refreshUI(v)
+        submitVote()
+      else
+        errorMessage = Some(s"You must select ${maxSelectable} movies! (Currently: ${currentRanking.size})")
+        refreshUI(v)
+
+    div(id := "voting-interface", textAlign := "center")(
+      div(
+        style := "background-color: red; color: white; padding: 5px; font-weight: bold; border-radius: 5px; display: inline-block; margin-bottom: 20px;",
+        "Cherry-pick 🍒"
+      ),
+      h3(marginBottom := "5px", "Click Posters to Rank Your Top 5"),
+
+      h4(color := "#555", marginTop := "0px", fontWeight := "normal")(
+        span(fontWeight := "bold", s"Round ${v.roundNumber}"), 
+        span(s" — Selected: ${currentRanking.size}/$maxSelectable") 
+      ),
+
+      div(
+        style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px;"
+      )(
+        for movie <- v.movies yield
+          val rankIndex = currentRanking.indexWhere(_.id == movie.id)
+          val isRanked = rankIndex >= 0
+          div(
+            style := "display: inline-block; width: 120px; vertical-align: top; margin: 10px; position: relative; cursor: pointer;",
+            onclick := { () => onMovieClick(movie) },
+            opacity := (if isRanked || currentRanking.size < maxSelectable then "1" else "0.5")
+          )(
+            if isRanked then
+              div(
+                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: red; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
+                (rankIndex + 1).toString
+              )
+            else (),
+            div(
+              style := "height: 180px; background-color: #222; color: white; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 4px 8px rgba(0,0,0,0.2);",
+              img(src := movie.posterUrl, style := "width: 100%; height: 100%; object-fit: cover;"),
+              div(
+                style := "padding: 5px; text-align: center; font-size: 0.8em; background-color: rgba(0,0,0,0.7); width: 100%;",
+                movie.title
+              )
+            )
+          )
+      ),
+
+      br(),
+      div(height := "20px", marginBottom := "10px")( 
+        errorMessage.map(msg => 
+          p(color := "red", fontWeight := "bold", margin := "0", msg)
+        ).getOrElse(span())
+      ),
+
+      div(style := "margin-top: 10px; text-align: center;")( 
+        button(
+          style := "padding: 10px 20px; background-color: white; border: 1px solid #ccc; cursor: pointer; margin-right: 10px;",
+          onclick := { () => onReset() }, "Reset Ranks"
+        ),
+        button(
+          id := "submit-btn",
+          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "red" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
+          onclick := { () => checkAndSubmit() },
+          "Submit Ranking"
+        )
+      )
+    )
+
+  def refreshUI(v: RankingView): Unit =
+    val el = dom.document.getElementById("voting-interface")
+    if el != null then
+      val newContent = renderInteractiveVoting(v).render
+      el.replaceWith(newContent)
+
+  def submitVote(): Unit =
+    dom.console.log("Sending vote")
+    try
+      val rankingMap: Map[Movie, Int] = currentRanking.zipWithIndex.map { case (m, i) => m -> (i + 1) }.toMap
+      val commentsMap: Map[Movie, String] = currentComments.flatMap { case (movieId, txt) =>
+        currentRanking.find(_.id == movieId).map(m => m -> txt)
+      }.toMap
+      val commentsPayload = if commentsMap.isEmpty then None else Some(commentsMap)
+
+      sendEvent(Event.SubmitRanking(rankingMap, commentsPayload))
+
+    catch
+      case e: Throwable =>
+        dom.console.error("CRITICAL ERROR: " + e.getMessage)
+        e.printStackTrace()
+
+  def renderRoundResults(v: RoundResultsView): Frag =
+    div(textAlign := "center")(h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
+
+  def renderFinalResults(v: FinalResultsView): Frag =
+    div(textAlign := "center")(h1("WINNER"), h2(v.ultimateWinner.title), img(src := v.ultimateWinner.posterUrl, height := "300px"), h3("Game Over"))

@@ -81,6 +81,15 @@ class MovieDatabaseTests extends FunSuite:
     }
   }
 
+  test("Logic: selectRandomMovies should exclude movies in the exclude set") {
+    val excludedMovies = bigLibrary.take(5).toSet
+    val expectedMovies = bigLibrary.drop(5).toSet
+    val selection = Logic.selectRandomMovies(bigLibrary, 5, excludedMovies)
+    
+    assertEquals(selection.toSet, expectedMovies)
+    assertEquals(selection.size, 5)
+  }
+
   test("Wire: serializeMovies should throw exception for empty Movie ID") {
     val invalidMovie = testMovie.copy(id = "")
     intercept[IllegalArgumentException] {
