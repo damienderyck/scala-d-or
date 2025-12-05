@@ -117,8 +117,11 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
     )
 
   def renderInteractiveVoting(v: RankingView): Frag =
+
+    val maxSelectable = Math.min(5, v.movies.size)
+
     def onMovieClick(movie: Movie): Unit =
-      if !currentRanking.exists(_.id == movie.id) && currentRanking.size < 5 then
+      if !currentRanking.exists(_.id == movie.id) && currentRanking.size < maxSelectable then
         errorMessage = None 
         currentRanking = currentRanking :+ movie
         refreshUI(v)
@@ -130,12 +133,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
       refreshUI(v)
 
     def checkAndSubmit(): Unit =
-      if currentRanking.size == 5 then
+      if currentRanking.size == maxSelectable then
         errorMessage = None
         refreshUI(v)
         submitVote()
       else
-        errorMessage = Some(s"You must select 5 movies! (Currently: ${currentRanking.size})")
+        errorMessage = Some(s"You must select ${maxSelectable} movies! (Currently: ${currentRanking.size})")
         refreshUI(v)
 
     div(id := "voting-interface", textAlign := "center")(
@@ -144,6 +147,11 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
         "Cherry-pick 🍒"
       ),
       h3(marginBottom := "5px", "Click Posters to Rank Your Top 5"),
+
+      h4(color := "#555", marginTop := "0px", fontWeight := "normal")(
+        span(fontWeight := "bold", s"Round ${v.roundNumber}"), 
+        span(s" — Selected: ${currentRanking.size}/$maxSelectable") 
+      ),
 
       div(
         style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px;"
@@ -154,7 +162,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
           div(
             style := "display: inline-block; width: 120px; vertical-align: top; margin: 10px; position: relative; cursor: pointer;",
             onclick := { () => onMovieClick(movie) },
-            opacity := (if isRanked || currentRanking.size < 5 then "1" else "0.5")
+            opacity := (if isRanked || currentRanking.size < maxSelectable then "1" else "0.5")
           )(
             if isRanked then
               div(
@@ -187,7 +195,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
         ),
         button(
           id := "submit-btn",
-          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == 5 then "red" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
+          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "red" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
           onclick := { () => checkAndSubmit() },
           "Submit Ranking"
         )
