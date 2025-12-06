@@ -2,9 +2,6 @@ package apps.ul2025app42
 
 import cs214.webapp.*
 import cs214.webapp.server.StateMachine
-import java.nio.file.{Files, Paths}
-import java.nio.charset.StandardCharsets
-import scala.jdk.CollectionConverters.*
 import scala.util.{Try, Success, Failure}
 
 /**
@@ -27,10 +24,10 @@ class Logic extends StateMachine[Event, State, View]:
     year = 2025
   )
 
-  override val wire = apps.ul2025app42.Wire
+  override val wire: AppWire[Event, View] = apps.ul2025app42.Wire
 
   /**
-   * Creates initial game state with all players in lobby.
+   * Creates initial game state with all players in the lobby.
    */
   override def init(clients: Seq[UserId]): State =
     require(movieLibrary.size >= MOVIES_PER_ROUND,
@@ -47,7 +44,7 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Handles state transitions based on user events.
-   * Returns sequence of actions (Render, Pause) to execute.
+   * Returns a sequence of actions (Render, Pause) to execute.
    */
   override def transition(state: State)(userId: UserId, event: Event): Try[Seq[Action[State]]] =
     require(state.players.contains(userId), s"User $userId is not a player in this game")
@@ -207,20 +204,20 @@ class Logic extends StateMachine[Event, State, View]:
       validateRanking(ranking, state.currentMovies) match
         case Failure(ex) => Failure(ex)
         case Success(_) =>
-          // Resolve stub movies to actual movies from current round
+          // Resolve stub movies to actual movies from the current round
           val resolvedVote = resolveVote(
             Vote(userId, ranking, comments),
             state.currentMovies
           )
 
-          // Update state with new vote
+          // Update state with a new vote
           val newVotes = state.votes + (userId -> resolvedVote)
           val newHasVoted = state.hasVoted.updated(userId, true)
           val tempState = state.copy(votes = newVotes, hasVoted = newHasVoted)
             .ensuring(state =>
               state.votes.contains(userId) &&
-              state.hasVoted(userId) == true &&
-              state.votes.size <= state.players.size
+                state.hasVoted(userId) &&
+                state.votes.size <= state.players.size
             )
 
           // Check if all players have voted
@@ -262,13 +259,16 @@ class Logic extends StateMachine[Event, State, View]:
       roundHistory = newRoundHistory
     ).ensuring(state =>
       state.currentPhase == GamePhase.RoundResults &&
-      state.roundWinners.nonEmpty &&
-      state.roundHistory.nonEmpty &&
-      state.roundWinners.size == state.roundHistory.size
+        state.roundWinners.nonEmpty &&
+        state.roundHistory.nonEmpty &&
+        state.roundWinners.size == state.roundHistory.size
     )
 
-    // Determine next phase after showing results
-    val nextPhaseState = determineNextPhase(resultState)
+    // Remember whether the completed round was the final round
+    val wasFinalRound = state.currentPhase == GamePhase.FinalRound
+
+    // Determine the next phase after showing results
+    val nextPhaseState = determineNextPhase(resultState, wasFinalRound)
 
     Success(Seq(
       Action.Render(resultState),
@@ -278,15 +278,21 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Determines next phase after RoundResults based on game progress.
+   * `previousWasFinal` indicates whether the round that produced these results was a FinalRound.
    */
-  private def determineNextPhase(state: State): State =
+  private def determineNextPhase(state: State, previousWasFinal: Boolean): State =
     require(state.currentPhase == GamePhase.RoundResults, "Must be in RoundResults phase")
     require(state.numRounds.isDefined, "Number of rounds must be configured")
 
     val totalRounds = state.numRounds.get
 
-    // Single round game - go directly to final results
-    if totalRounds == 1 then
+    // If we just completed the final round, go to FinalResults
+    if previousWasFinal then
+      state.copy(currentPhase = GamePhase.FinalResults)
+        .ensuring(_.currentPhase == GamePhase.FinalResults)
+
+    // Single regular round game - go directly to final results
+    else if totalRounds == 1 then
       state.copy(currentPhase = GamePhase.FinalResults)
         .ensuring(_.currentPhase == GamePhase.FinalResults)
 
@@ -302,31 +308,28 @@ class Logic extends StateMachine[Event, State, View]:
         hasVoted = state.players.map(_ -> false).toMap
       ).ensuring(state =>
         state.currentPhase == GamePhase.RoundActive &&
-        state.currentMovies.size == MOVIES_PER_ROUND &&
-        state.votes.isEmpty &&
-        state.hasVoted.values.forall(_ == false)
+          state.currentMovies.size == MOVIES_PER_ROUND &&
+          state.votes.isEmpty &&
+          state.hasVoted.values.forall(_ == false)
       )
 
-    // All regular rounds complete - start final round with winners
+    // All regular rounds complete - start the final round with winners
     else
-      require(state.roundWinners.size == totalRounds,
-        s"Must have exactly $totalRounds winners before final round")
-
       state.copy(
         currentPhase = GamePhase.FinalRound,
-        currentRoundNumber = state.currentRoundNumber + 1,
+        currentRoundNumber = state.currentRoundNumber,
         currentMovies = state.roundWinners,
         votes = Map.empty,
         hasVoted = state.players.map(_ -> false).toMap
       ).ensuring(state =>
         state.currentPhase == GamePhase.FinalRound &&
-        state.currentMovies == state.roundWinners &&
-        state.votes.isEmpty &&
-        state.hasVoted.values.forall(_ == false)
+          state.currentMovies == state.roundWinners &&
+          state.votes.isEmpty &&
+          state.hasVoted.values.forall(_ == false)
       )
 
   /**
-   * Validates ranking has correct structure (all movies, positions 1-5).
+   * Validates ranking has the correct structure (all movies, positions 1-5).
    */
   private def validateRanking(
     ranking: Map[Movie, Int],
