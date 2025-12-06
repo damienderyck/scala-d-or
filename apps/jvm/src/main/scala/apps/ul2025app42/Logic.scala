@@ -14,15 +14,11 @@ import scala.util.{Try, Success, Failure}
  */
 class Logic extends StateMachine[Event, State, View]:
 
-  // Constants
   private val MOVIES_PER_ROUND = 5
   private val RESULTS_PAUSE_MS = 3000
   private val MIN_PLAYERS = 2
   private val VALID_ROUND_COUNTS = Set(1, 2, 3)
-  private val MOVIE_DB_NAME = "movies.json"
-
-  // Load movie library at class instantiation
-  private val movieLibrary: List[Movie] = loadMoviesFromDisk(MOVIE_DB_NAME)
+  private val movieLibrary: List[Movie] = loadMoviesFromDisk("movies.json")
 
   val appInfo: AppInfo = AppInfo(
     id = "ul2025app42",
@@ -410,5 +406,3 @@ class Logic extends StateMachine[Event, State, View]:
     val availableMovies = movies.filterNot(exclude.contains)
     require(n > 0 && n <= availableMovies.size, s"Cannot select $n movies from ${availableMovies.size} available movies (total: ${movies.size}, excluded: ${exclude.size})")
     scala.util.Random.shuffle(availableMovies).take(n)
-
-end Logic
