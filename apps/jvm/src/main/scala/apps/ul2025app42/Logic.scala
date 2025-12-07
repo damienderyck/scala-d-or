@@ -20,7 +20,7 @@ class Logic extends StateMachine[Event, State, View]:
   val appInfo: AppInfo = AppInfo(
     id = "ul2025app42",
     name = "Scala d'or",
-    description = "Collaborative movie selection using ranked-choice voting (Borda, Copeland, Kemeny)",
+    description = "Forget about the Netflix nightmare, rank movies with your friends and find which one you all want to watch!",
     year = 2025
   )
 
