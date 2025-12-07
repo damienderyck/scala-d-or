@@ -11,11 +11,11 @@ import scala.scalajs.js.annotation.JSExportTopLevel
 object UI extends WSClientApp:
   def appId: String = "ul2025app42"
   def uiId: String = "html"
-  def init(userId: UserId, sendMessage: ujson.Value => Unit, target: Target): ClientAppInstance =
-    new UIInstance(userId, sendMessage, target)
+  def init(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: Target): ClientAppInstance =
+    new UIInstance(userId, sendMessage, mountTarget)
 
-class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Target)
-  extends WebClientAppInstance[Event, View](userId, sendMessage, target):
+class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: Target)
+  extends WebClientAppInstance[Event, View](userId, sendMessage, mountTarget):
 
   override val wire = apps.ul2025app42.Wire
   private var currentRanking: List[Movie] = List.empty
@@ -47,15 +47,32 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: Targe
   def renderCreatorControls(v: LobbyView): Frag =
     val currentRounds = v.configuration.map(_.numRounds).getOrElse(1)
     val currentMethod = v.configuration.map(_.voteMethod).getOrElse(VoteMethod.Borda)
+    val infoLinks: Map[VoteMethod, String] = Map(
+      VoteMethod.Borda -> "https://en.wikipedia.org/wiki/Borda_count",
+      VoteMethod.Copeland -> "https://en.wikipedia.org/wiki/Copeland%27s_method",
+      VoteMethod.Kemeny -> "https://en.wikipedia.org/wiki/Kemeny_method"
+    )
     
     def radioBtn(labelTxt: String, method: VoteMethod) =
+      val infoUrl = infoLinks.getOrElse(method, "#")
       div(marginBottom := "5px")(
         input(
           `type` := "radio", name := "voteMethod", cursor := "pointer",
           if currentMethod == method then checked := true else (),
           onchange := { () => sendEvent(Event.ConfigureGame(currentRounds, method)) }
         ),
-        label(marginLeft := "8px", cursor := "pointer", labelTxt)
+        label(marginLeft := "8px", cursor := "pointer", labelTxt),
+        a(
+          href := infoUrl,
+          target := "_blank",
+          rel := "noopener noreferrer",
+          title := s"Learn more about $labelTxt",
+          marginLeft := "6px",
+          color := "#0ea5e9",
+          fontWeight := "bold",
+          textDecoration := "none",
+          "(i)"
+        )
       )
 
     div(
