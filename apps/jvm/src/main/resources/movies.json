@@ -377,5 +377,35 @@
         "synopsis": "A ragtag group barricade themselves in an old Pennsylvania farmhouse to remain safe from a horde of flesh-eating ghouls ravaging the Northeast.",
         "posterUrl": "https://a.ltrbxd.com/resized/sm/upload/mj/ua/dq/ml/faPfcZ181gWmCoMbal7bAXFPFh9-0-2000-0-3000-crop.jpg",
         "videoUrl": "https://www.youtube.com/embed/l-FGlw6jWgQ?si=NNNqSww2PT4pRwum"
+    },
+
+    {
+        "id": "tt0020530",
+        "title": "Un chien andalou",
+        "director": "Luis Buñuel",
+        "year": 1929,
+        "actors": [
+            "Pierre Batcheff",
+            "Simone Mareuil",
+            "Luis Buñuel"
+        ],
+        "synopsis": "Un Chien Andalou is an European avant-garde surrealist film, a collaboration between director Luis Buñuel and Salvador Dali.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/5/1/4/9/8/51498-un-chien-andalou-0-2000-0-3000-crop.jpg",
+        "videoUrl": "https://www.youtube.com/embed/W8yKT7H_KJ0?si=yzrYNqkOYUoVO9qg"
+    },
+
+    {
+        "id": "tt0010307",
+        "title": "J'accuse",
+        "director": "Abel Gance",
+        "year": 1919,
+        "actors": [
+            "Romuald Joubé",
+            "Maxime Desjardins",
+            "Séverin-Mars"
+        ],
+        "synopsis": "The story of two men, one married, the other the lover of the other’s wife, who meet in the trenches of the First World War, and how their tale becomes a microcosm for the horrors of war.",
+        "posterUrl": "https://a.ltrbxd.com/resized/film-poster/5/8/6/6/2/58662-jaccuse-1919-0-2000-0-3000-crop.jpg",
+        "videoUrl": "https://www.youtube.com/embed/HQ8GjwRhz3o?si=QOfexuQXE7flwqMn"
     }
 ]
