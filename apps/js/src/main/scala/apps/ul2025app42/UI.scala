@@ -245,19 +245,35 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     div(textAlign := "center")(h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
 
   def renderFinalResults(v: FinalResultsView): Frag =
-    div(textAlign := "center")(
+    div(textAlign := "center", style := "display: flex; flex-direction: column; align-items: center;")(
       h1("WINNER"),
-      h2(v.ultimateWinner.title),
-      img(src := v.ultimateWinner.posterUrl, height := "300px"),
-      br(),
       iframe(
-        width := "900",
-        height := "500",
+        width := "854px",
+        height := "480px",
         src := v.ultimateWinner.videoUrl,
         title := "YouTube video player",
         attr("allow") := "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
         attr("referrerpolicy") := "strict-origin-when-cross-origin",
         attr("allowfullscreen") := ""
       ),
-      h3("Game Over")
+      div(
+        textAlign := "left",
+        maxWidth := "800px",
+        margin := "20px auto",
+        padding := "20px",
+        border := "1px solid #ddd",
+        borderRadius := "8px",
+        backgroundColor := "#f9f9f9",
+        display := "flex",
+        alignItems := "flex-start"
+      )(
+        img(src := v.ultimateWinner.posterUrl, height := "300px", flexShrink := "0"),
+        div(marginLeft := "20px")(
+          h2(v.ultimateWinner.title),
+          p(b("Director: "), v.ultimateWinner.director),
+          p(b("Year: "), v.ultimateWinner.year.toString),
+          p(b("Actors: "), v.ultimateWinner.actors.mkString(", ")),
+          p(b("Synopsis: "), v.ultimateWinner.synopsis)
+        )
+      )
     )
