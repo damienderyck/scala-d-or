@@ -4,6 +4,7 @@ import cs214.webapp.*
 import cs214.webapp.client.*
 import cs214.webapp.client.graphics.WebClientAppInstance
 import scalatags.JsDom.all.*
+import scalatags.JsDom.tags2
 import org.scalajs.dom
 import scala.scalajs.js.annotation.JSExportTopLevel
 
@@ -23,6 +24,63 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   private var lastRoundSeen: Int = -1
   private var errorMessage: Option[String] = None
   private var defaultConfigSent: Boolean = false
+  private val posterStyles: Frag =
+    tags2.style(raw(
+      """
+      .poster-card {
+        position: relative;
+        width: 130px;
+        height: 200px;
+        border-radius: 8px;
+        transition: transform 0.2s ease;
+      }
+      .poster-visual {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      }
+      .poster-card:hover {
+        transform: translateY(-4px);
+      }
+      .poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: filter 0.2s ease;
+      }
+      .poster-card:hover .poster-img {
+        filter: blur(2px) brightness(0.35);
+      }
+      .poster-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        padding: 10px;
+        text-align: center;
+      }
+      .poster-card:hover .poster-overlay {
+        opacity: 1;
+      }
+      .poster-overlay h4 {
+        margin: 0 0 6px 0;
+        font-size: 1em;
+      }
+      .poster-overlay p {
+        margin: 2px 0;
+        font-size: 0.85em;
+      }
+      """
+    ))
 
   private def brandHeader: Frag =
     div(
@@ -143,6 +201,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       lastRoundSeen = v.roundNumber
 
     div(cls := "container")(
+      posterStyles,
       if v.hasSubmitted then 
         div(textAlign := "center", color := "green", marginTop := "50px")(h1("✅"), p("Vote Submitted! Waiting for others..."))
       else 
@@ -190,7 +249,9 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
           val rankIndex = currentRanking.indexWhere(_.id == movie.id)
           val isRanked = rankIndex >= 0
           div(
-            style := "display: inline-block; width: 130px; vertical-align: top; margin: 8px; position: relative; cursor: pointer;",
+            cls := "poster-card",
+            margin := "8px",
+            cursor := "pointer",
             onclick := { () => onMovieClick(movie) },
             opacity := (if isRanked || currentRanking.size < maxSelectable then "1" else "0.5")
           )(
@@ -200,12 +261,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
                 (rankIndex + 1).toString
               )
             else (),
-            div(
-              style := "height: 200px; background-color: #222; color: white; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 4px 8px rgba(0,0,0,0.2);",
-              img(src := movie.posterUrl, style := "width: 100%; height: 100%; object-fit: cover;"),
-              div(
-                style := "padding: 5px; text-align: center; font-size: 0.8em; background-color: rgba(0,0,0,0.7); width: 100%;",
-                movie.title
+            div(cls := "poster-visual")(
+              img(cls := "poster-img", src := movie.posterUrl),
+              div(cls := "poster-overlay")(
+                h4(movie.title),
+                p(b("Director: "), movie.director),
+                p(b("Year: "), movie.year.toString)
               )
             )
           )
@@ -220,7 +281,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
       div(style := "margin-top: 10px; text-align: center;")( 
         button(
-          style := "padding: 10px 20px; background-color: white; border: 1px solid #ccc; cursor: pointer; margin-right: 10px;",
+          style := "padding: 10px 20px; background-color: white; border: 1px solid #ccc; cursor: pointer; margin-right: 10px; border-radius: 5px;",
           onclick := { () => onReset() }, "Reset Ranks"
         ),
         button(
