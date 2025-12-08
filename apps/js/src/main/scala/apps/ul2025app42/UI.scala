@@ -22,6 +22,19 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   private var currentComments: Map[String, String] = Map.empty
   private var lastRoundSeen: Int = -1
   private var errorMessage: Option[String] = None
+  private var defaultConfigSent: Boolean = false
+
+  private def brandHeader: Frag =
+    div(
+      backgroundColor := "#da281d",
+      color := "white",
+      width := "100%",
+      padding := "15px 10px",
+      textAlign := "center",
+      fontWeight := "bold",
+      fontSize := "1.5em",
+      borderRadius := "10px"
+    )("Scala d'Or")
 
   override def render(userId: UserId, view: View): Frag =
     view match
@@ -32,11 +45,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   def renderLobby(v: LobbyView): Frag =
     div(cls := "container", display := "flex", flexDirection := "column", alignItems := "center")(
-      div(
-        backgroundColor := "red", color := "white", width := "100%",
-        padding := "10px", textAlign := "center", fontWeight := "bold", fontSize := "1.5em",
-        "Cherry-pick 🍒"
-      ),
+      brandHeader,
       br(),
       if v.isCreator then renderCreatorControls(v) else renderWaitingScreen(v),
       div(marginTop := "20px", color := "#666", fontSize := "0.9em")(
@@ -45,8 +54,15 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     )
 
   def renderCreatorControls(v: LobbyView): Frag =
-    val currentRounds = v.configuration.map(_.numRounds).getOrElse(1)
-    val currentMethod = v.configuration.map(_.voteMethod).getOrElse(VoteMethod.Borda)
+    val defaultRounds = 2
+    val defaultMethod = VoteMethod.Borda
+    val currentRounds = v.configuration.map(_.numRounds).getOrElse(defaultRounds)
+    val currentMethod = v.configuration.map(_.voteMethod).getOrElse(defaultMethod)
+
+    if v.configuration.isEmpty && !defaultConfigSent then
+      sendEvent(Event.ConfigureGame(defaultRounds, defaultMethod))
+      defaultConfigSent = true
+
     val infoLinks: Map[VoteMethod, String] = Map(
       VoteMethod.Borda -> "https://en.wikipedia.org/wiki/Borda_count",
       VoteMethod.Copeland -> "https://en.wikipedia.org/wiki/Copeland%27s_method",
@@ -76,10 +92,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       )
 
     div(
-      border := "3px solid #3b82f6", padding := "20px", borderRadius := "5px",
+      border := "1px solid #ddd", padding := "20px", borderRadius := "5px",
       width := "500px", maxWidth := "90%", backgroundColor := "white"
     )(
-      h2(color := "#0ea5e9", margin := "0 0 15px 0", "Choose your suffrage method :"),
+      h2(margin := "0 0 15px 0", "Choose your suffrage method :"),
       div(id := "suffrage-selector")(
         p(fontWeight := "bold", "Select Voting Method:"),
         radioBtn("Borda Count", VoteMethod.Borda),
@@ -159,10 +175,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         refreshUI(v)
 
     div(id := "voting-interface", textAlign := "center")(
-      div(
-        style := "background-color: red; color: white; padding: 5px; font-weight: bold; border-radius: 5px; display: inline-block; margin-bottom: 20px;",
-        "Cherry-pick 🍒"
-      ),
+      div(marginBottom := "20px")(brandHeader),
       h3(marginBottom := "5px", "Click Posters to Rank Your Top 5"),
 
       h4(color := "#555", marginTop := "0px", fontWeight := "normal")(
@@ -171,24 +184,24 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       ),
 
       div(
-        style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px;"
+        style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px;"
       )(
         for movie <- v.movies yield
           val rankIndex = currentRanking.indexWhere(_.id == movie.id)
           val isRanked = rankIndex >= 0
           div(
-            style := "display: inline-block; width: 120px; vertical-align: top; margin: 10px; position: relative; cursor: pointer;",
+            style := "display: inline-block; width: 130px; vertical-align: top; margin: 8px; position: relative; cursor: pointer;",
             onclick := { () => onMovieClick(movie) },
             opacity := (if isRanked || currentRanking.size < maxSelectable then "1" else "0.5")
           )(
             if isRanked then
               div(
-                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: red; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
+                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: #da281d; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
                 (rankIndex + 1).toString
               )
             else (),
             div(
-              style := "height: 180px; background-color: #222; color: white; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 4px 8px rgba(0,0,0,0.2);",
+              style := "height: 200px; background-color: #222; color: white; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 4px 8px rgba(0,0,0,0.2);",
               img(src := movie.posterUrl, style := "width: 100%; height: 100%; object-fit: cover;"),
               div(
                 style := "padding: 5px; text-align: center; font-size: 0.8em; background-color: rgba(0,0,0,0.7); width: 100%;",
@@ -201,7 +214,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       br(),
       div(height := "20px", marginBottom := "10px")( 
         errorMessage.map(msg => 
-          p(color := "red", fontWeight := "bold", margin := "0", msg)
+          p(color := "#da281d", fontWeight := "bold", margin := "0", msg)
         ).getOrElse(span())
       ),
 
@@ -212,7 +225,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         ),
         button(
           id := "submit-btn",
-          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "red" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
+          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "#da281d" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
           onclick := { () => checkAndSubmit() },
           "Submit Ranking"
         )
