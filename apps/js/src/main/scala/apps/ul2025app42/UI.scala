@@ -100,8 +100,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   def renderLobby(v: LobbyView): Frag =
     div(cls := "container", display := "flex", flexDirection := "column", alignItems := "center")(
-      div(brandHeader, marginBottom := "20px"),
-      br(),
+      div(brandHeader, marginBottom := "20px", width := "100%"),
       if v.isCreator then renderCreatorControls(v) else renderWaitingScreen(v),
       div(marginTop := "20px", color := "#666", fontSize := "0.9em")(
         p(i(s"Players connected: ${v.players.mkString(", ")}"))
@@ -150,7 +149,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       border := "1px solid #ddd", padding := "20px", borderRadius := "5px",
       width := "500px", maxWidth := "90%", backgroundColor := "white"
     )(
-      h2(margin := "0 0 15px 0", "Choose your suffrage method :"),
+      h2(margin := "0 0 15px 0", color := "black", "Choose your suffrage method :"),
       div(id := "suffrage-selector")(
         p(fontWeight := "bold", "Select Voting Method:"),
         radioBtn("Borda Count", VoteMethod.Borda),
@@ -317,12 +316,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         e.printStackTrace()
 
   def renderRoundResults(v: RoundResultsView): Frag =
-    div(textAlign := "center")(div(marginBottom := "20px")(brandHeader), h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
+    div(textAlign := "center")(div(marginBottom := "20px")(brandHeader), h2(color := "black", s"Round ${v.roundNumber} Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, width := "70%", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)"), p("Next round comming..."))
 
   def renderFinalResults(v: FinalResultsView): Frag =
     div(textAlign := "center", style := "display: flex; flex-direction: column; align-items: center;")(
       brandHeader,
-      h1("WINNER"),
+      h1("FINAL WINNER"),
       iframe(
         borderRadius := "8px",
         width := "100%",
@@ -345,9 +344,9 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         display := "flex",
         alignItems := "center"
       )(
-        img(src := v.ultimateWinner.posterUrl, height := "300px", flexShrink := "0", borderRadius := "8px"),
+        img(src := v.ultimateWinner.posterUrl, height := "300px", flexShrink := "0", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)"),
         div(marginLeft := "20px")(
-          h2(v.ultimateWinner.title),
+          h2(color := "black", v.ultimateWinner.title),
           p(b("Director: "), v.ultimateWinner.director),
           p(b("Year: "), v.ultimateWinner.year.toString),
           if v.ultimateWinner.actors.nonEmpty then p(b("Actors: "), v.ultimateWinner.actors.mkString(", "), ", ...") else "",
