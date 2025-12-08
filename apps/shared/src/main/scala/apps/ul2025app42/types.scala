@@ -11,8 +11,9 @@ import cs214.webapp.UserId
  * @param actors cast list (may be empty)
  * @param synopsis short description used by the UI
  * @param posterUrl poster image URL
+ * @param videoUrl video URL (e.g., YouTube)
  */
-case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String)
+case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String, videoUrl: String)
 
 /**
  * A ranked vote submitted by a user (also known as tier list).
@@ -86,6 +87,9 @@ case class State(
 
 object State {
     def initial(creator: UserId, allPlayers: Seq[UserId]): State =
+        require(allPlayers.nonEmpty, "Must have at least one player")
+        require(allPlayers.contains(creator), "Creator must be in the player list")
+
         State(
             currentPhase = GamePhase.Lobby,
             players = allPlayers,
@@ -97,6 +101,13 @@ object State {
             roundWinners = Seq.empty,
             votes = Map.empty,
             hasVoted = allPlayers.map(_ -> false).toMap
+        ).ensuring(state =>
+            state.currentPhase == GamePhase.Lobby &&
+            state.players == allPlayers &&
+            state.creator == creator &&
+            state.currentRoundNumber == 0 &&
+            !state.isConfigured &&
+            state.hasVoted.size == allPlayers.size
         )
 }
 
@@ -115,7 +126,9 @@ case class LobbyView(
 case class GameConfiguration(
     numRounds: Int,
     voteMethod: VoteMethod
-)
+) {
+    require(numRounds >= 1 && numRounds <= 3, s"Number of rounds must be between 1 and 3, got $numRounds")
+}
 
 case class RankingView(
     movies: Seq[Movie],
@@ -123,7 +136,11 @@ case class RankingView(
     isFinalRound: Boolean,
     hasSubmitted: Boolean,
     playersReady: Map[UserId, Boolean]
-) extends View
+) extends View {
+    require(movies.nonEmpty, "Movies list cannot be empty")
+    require(roundNumber >= 1, s"Round number must be positive, got $roundNumber")
+    require(playersReady.nonEmpty, "Must have at least one player")
+}
 
 case class RoundResultsView(
     roundNumber: Int,
@@ -131,17 +148,29 @@ case class RoundResultsView(
     allVotes: Map[UserId, Vote],
     voteMethod: VoteMethod,
     totalRounds: Int
-) extends View
+) extends View {
+    require(roundNumber >= 1, s"Round number must be positive, got $roundNumber")
+    require(allVotes.nonEmpty, "Must have at least one vote")
+    require(totalRounds >= 1 && totalRounds <= 3, s"Total rounds must be between 1 and 3, got $totalRounds")
+    require(roundNumber <= totalRounds, s"Current round ($roundNumber) cannot exceed total rounds ($totalRounds)")
+}
 
 case class FinalResultsView(
     ultimateWinner: Movie,
     roundHistory: Seq[RoundSummary],
     finalRoundVotes: Map[UserId, Vote],
     voteMethod: VoteMethod
-) extends View
+) extends View {
+    require(roundHistory.nonEmpty, "Round history cannot be empty")
+    require(finalRoundVotes.nonEmpty, "Final round votes cannot be empty")
+}
 
 case class RoundSummary(
     roundNumber: Int,
     movies: Seq[Movie],
     winner: Movie
-)
+) {
+    require(roundNumber >= 1, s"Round number must be positive, got $roundNumber")
+    require(movies.nonEmpty, "Movies list cannot be empty")
+    require(movies.contains(winner), "Winner must be one of the round's movies")
+}

@@ -245,4 +245,19 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     div(textAlign := "center")(h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
 
   def renderFinalResults(v: FinalResultsView): Frag =
-    div(textAlign := "center")(h1("WINNER"), h2(v.ultimateWinner.title), img(src := v.ultimateWinner.posterUrl, height := "300px"), h3("Game Over"))
+    div(textAlign := "center")(
+      h1("WINNER"),
+      h2(v.ultimateWinner.title),
+      img(src := v.ultimateWinner.posterUrl, height := "300px"),
+      br(),
+      iframe(
+        width := "900",
+        height := "500",
+        src := v.ultimateWinner.videoUrl,
+        title := "YouTube video player",
+        attr("allow") := "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+        attr("referrerpolicy") := "strict-origin-when-cross-origin",
+        attr("allowfullscreen") := ""
+      ),
+      h3("Game Over")
+    )

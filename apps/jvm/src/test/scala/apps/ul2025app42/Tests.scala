@@ -5,10 +5,10 @@ import munit.FunSuite
 
 class Tests extends FunSuite:
 
-	private val movieA = Movie("a", "A bout de souffle", "Godard", 2020, Seq.empty, "", "")
-	private val movieB = Movie("b", "B bout de souffle", "Godard", 2020, Seq.empty, "", "")
-	private val movieC = Movie("c", "C bout de souffle", "Godard", 2020, Seq.empty, "", "")
-	private val movieD = Movie("d", "D bout de souffle", "Godard", 2020, Seq.empty, "", "")
+	private val movieA = Movie("a", "A bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
+	private val movieB = Movie("b", "B bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
+	private val movieC = Movie("c", "C bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
+	private val movieD = Movie("d", "D bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
 
 	private def vote(id: String, ranking: (Movie, Int)*): Vote =
 		Vote(id, ranking.toMap, None)
