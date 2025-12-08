@@ -38,12 +38,9 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         width: 100%;
         height: 100%;
         position: relative;
-        border-radius: 8px;
+        border-radius: 4px;
         overflow: hidden;
         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-      }
-      .poster-card:hover {
-        transform: translateY(-4px);
       }
       .poster-img {
         width: 100%;
@@ -84,15 +81,15 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   private def brandHeader: Frag =
     div(
-      backgroundColor := "#da281d",
+      backgroundColor := "#b69b58",
       color := "white",
       width := "100%",
       padding := "15px 10px",
       textAlign := "center",
       fontWeight := "bold",
       fontSize := "1.5em",
-      borderRadius := "10px"
-    )("Scala d'Or")
+      borderRadius := "8px"
+    )("Scala d'or")
 
   override def render(userId: UserId, view: View): Frag =
     view match
@@ -103,7 +100,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   def renderLobby(v: LobbyView): Frag =
     div(cls := "container", display := "flex", flexDirection := "column", alignItems := "center")(
-      brandHeader,
+      div(brandHeader, marginBottom := "20px"),
       br(),
       if v.isCreator then renderCreatorControls(v) else renderWaitingScreen(v),
       div(marginTop := "20px", color := "#666", fontSize := "0.9em")(
@@ -213,7 +210,11 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     val maxSelectable = Math.min(5, v.movies.size)
 
     def onMovieClick(movie: Movie): Unit =
-      if !currentRanking.exists(_.id == movie.id) && currentRanking.size < maxSelectable then
+      if currentRanking.exists(_.id == movie.id) then
+        errorMessage = None
+        currentRanking = currentRanking.filterNot(_.id == movie.id)
+        refreshUI(v)
+      else if currentRanking.size < maxSelectable then
         errorMessage = None 
         currentRanking = currentRanking :+ movie
         refreshUI(v)
@@ -257,7 +258,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
           )(
             if isRanked then
               div(
-                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: #da281d; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
+                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: #b69b58; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
                 (rankIndex + 1).toString
               )
             else (),
@@ -275,7 +276,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       br(),
       div(height := "20px", marginBottom := "10px")( 
         errorMessage.map(msg => 
-          p(color := "#da281d", fontWeight := "bold", margin := "0", msg)
+          p(color := "#b69b58", fontWeight := "bold", margin := "0", msg)
         ).getOrElse(span())
       ),
 
@@ -286,7 +287,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         ),
         button(
           id := "submit-btn",
-          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "#da281d" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
+          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "#b69b58" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
           onclick := { () => checkAndSubmit() },
           "Submit Ranking"
         )
@@ -316,15 +317,18 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         e.printStackTrace()
 
   def renderRoundResults(v: RoundResultsView): Frag =
-    div(textAlign := "center")(h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
+    div(textAlign := "center")(div(marginBottom := "20px")(brandHeader), h2(s"Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, height := "200px"), p("Next round soon..."))
 
   def renderFinalResults(v: FinalResultsView): Frag =
     div(textAlign := "center", style := "display: flex; flex-direction: column; align-items: center;")(
+      brandHeader,
       h1("WINNER"),
       iframe(
-        width := "854px",
-        height := "480px",
+        borderRadius := "8px",
+        width := "100%",
+        height := "324px",
         src := v.ultimateWinner.videoUrl,
+        border := "none",
         title := "YouTube video player",
         attr("allow") := "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
         attr("referrerpolicy") := "strict-origin-when-cross-origin",
@@ -332,21 +336,21 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       ),
       div(
         textAlign := "left",
-        maxWidth := "800px",
+        maxWidth := "100%",
         margin := "20px auto",
         padding := "20px",
         border := "1px solid #ddd",
         borderRadius := "8px",
         backgroundColor := "#f9f9f9",
         display := "flex",
-        alignItems := "flex-start"
+        alignItems := "center"
       )(
-        img(src := v.ultimateWinner.posterUrl, height := "300px", flexShrink := "0"),
+        img(src := v.ultimateWinner.posterUrl, height := "300px", flexShrink := "0", borderRadius := "8px"),
         div(marginLeft := "20px")(
           h2(v.ultimateWinner.title),
           p(b("Director: "), v.ultimateWinner.director),
           p(b("Year: "), v.ultimateWinner.year.toString),
-          p(b("Actors: "), v.ultimateWinner.actors.mkString(", ")),
+          if v.ultimateWinner.actors.nonEmpty then p(b("Actors: "), v.ultimateWinner.actors.mkString(", "), ", ...") else "",
           p(b("Synopsis: "), v.ultimateWinner.synopsis)
         )
       )
