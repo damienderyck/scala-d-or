@@ -270,7 +270,10 @@ class Logic extends StateMachine[Event, State, View]:
     // Determine the next phase after showing results
     val nextPhaseState = determineNextPhase(resultState, wasFinalRound)
 
-    Success(Seq(
+    if wasFinalRound || state.numRounds.get == 1 then 
+      Success(Seq(Action.Render(nextPhaseState)))
+    else
+      Success(Seq(
       Action.Render(resultState),
       Action.Pause(RESULTS_PAUSE_MS),
       Action.Render(nextPhaseState)
