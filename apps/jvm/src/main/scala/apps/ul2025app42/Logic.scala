@@ -12,7 +12,7 @@ import scala.util.{Try, Success, Failure}
 class Logic extends StateMachine[Event, State, View]:
 
   private val MOVIES_PER_ROUND = 5
-  private val RESULTS_PAUSE_MS = 3000
+  private val RESULTS_PAUSE_MS = 4000
   private val MIN_PLAYERS = 1
   private val VALID_ROUND_COUNTS = Set(1, 2, 3)
   private val movieLibrary: List[Movie] = loadMoviesFromDisk("movies.json")

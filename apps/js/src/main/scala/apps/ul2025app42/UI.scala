@@ -76,6 +76,26 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         margin: 2px 0;
         font-size: 0.85em;
       }
+      .comment-box {
+        width: 100%;
+        margin-top: 8px;
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.8em;
+        resize: none;
+        box-sizing: border-box;
+      }
+      .comment-box:focus {
+        outline: none;
+        border-color: #b69b58;
+      }
+      .movie-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 130px;
+      }
       """
     ))
 
@@ -205,7 +225,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     )
 
   def renderInteractiveVoting(v: RankingView): Frag =
-
+    lastMovies = v.movies
     val maxSelectable = Math.min(5, v.movies.size)
 
     def onMovieClick(movie: Movie): Unit =
@@ -239,7 +259,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
       h4(color := "#555", marginTop := "0px", fontWeight := "normal")(
         span(fontWeight := "bold", s"Round ${v.roundNumber}"), 
-        span(s" — Selected: ${currentRanking.size}/$maxSelectable") 
+        span(id := "selection-count", s" — Selected: ${currentRanking.size}/$maxSelectable") 
       ),
 
       div(
@@ -248,35 +268,52 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         for movie <- v.movies yield
           val rankIndex = currentRanking.indexWhere(_.id == movie.id)
           val isRanked = rankIndex >= 0
-          div(
-            cls := "poster-card",
-            margin := "8px",
-            cursor := "pointer",
-            onclick := { () => onMovieClick(movie) },
-            opacity := (if isRanked || currentRanking.size < maxSelectable then "1" else "0.5")
-          )(
-            if isRanked then
+          div(cls := "movie-container", margin := "8px")(
+            div(
+              id := s"poster-card-${movie.id}",
+              cls := "poster-card",
+              cursor := "pointer",
+              onclick := { () => onMovieClick(movie) },
+              opacity := (if isRanked || currentRanking.size < maxSelectable then "1" else "0.5")
+            )(
               div(
-                style := "position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: #b69b58; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
-                (rankIndex + 1).toString
+                id := s"rank-badge-${movie.id}",
+                style := s"position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; background-color: #b69b58; color: white; border-radius: 50%; display: ${if isRanked then "flex" else "none"}; justify-content: center; align-items: center; font-weight: bold; z-index: 10;",
+                if isRanked then (rankIndex + 1).toString else ""
+              ),
+              div(cls := "poster-visual")(
+                img(cls := "poster-img", src := movie.posterUrl),
+                div(cls := "poster-overlay")(
+                  h4(movie.title),
+                  p(b("Director: "), movie.director),
+                  p(b("Year: "), movie.year.toString)
+                )
               )
-            else (),
-            div(cls := "poster-visual")(
-              img(cls := "poster-img", src := movie.posterUrl),
-              div(cls := "poster-overlay")(
-                h4(movie.title),
-                p(b("Director: "), movie.director),
-                p(b("Year: "), movie.year.toString)
-              )
+            ),
+            textarea(
+              cls := "comment-box",
+              placeholder := "Add a comment...",
+              rows := 2,
+              currentComments.getOrElse(movie.id, ""),
+              onclick := { (e: dom.Event) => e.stopPropagation() },
+              oninput := { (e: dom.Event) =>
+                val txt = e.target.asInstanceOf[dom.html.TextArea].value
+                currentComments = currentComments.updated(movie.id, txt)
+              }
             )
           )
       ),
 
       br(),
       div(height := "20px", marginBottom := "10px")( 
-        errorMessage.map(msg => 
-          p(color := "#b69b58", fontWeight := "bold", margin := "0", msg)
-        ).getOrElse(span())
+        p(
+          id := "error-message",
+          color := "#b69b58", 
+          fontWeight := "bold", 
+          margin := "0",
+          display := (if errorMessage.isDefined then "block" else "none"),
+          errorMessage.getOrElse("")
+        )
       ),
 
       div(style := "margin-top: 10px; text-align: center;")( 
@@ -294,17 +331,33 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     )
 
   def refreshUI(v: RankingView): Unit =
-    val el = dom.document.getElementById("voting-interface")
-    if el != null then
-      val newContent = renderInteractiveVoting(v).render
-      el.replaceWith(newContent)
+    val max = Math.min(5, v.movies.size)
+    def $(id: String) = Option(dom.document.getElementById(id)).map(_.asInstanceOf[dom.html.Element])
+    
+    $("selection-count").foreach(_.textContent = s" — Selected: ${currentRanking.size}/$max")
+    $("submit-btn").foreach(_.style.backgroundColor = if currentRanking.size == max then "#b69b58" else "#ccc")
+    $("error-message").foreach { el =>
+      el.style.display = if errorMessage.isDefined then "block" else "none"
+      el.textContent = errorMessage.getOrElse("")
+    }
+    
+    for movie <- v.movies do
+      val rank = currentRanking.indexWhere(_.id == movie.id)
+      $(s"rank-badge-${movie.id}").foreach { el =>
+        el.style.display = if rank >= 0 then "flex" else "none"
+        el.textContent = if rank >= 0 then (rank + 1).toString else ""
+      }
+      $(s"poster-card-${movie.id}").foreach(_.style.opacity = if rank >= 0 || currentRanking.size < max then "1" else "0.5")
+
+  private var lastMovies: Seq[Movie] = Seq.empty
 
   def submitVote(): Unit =
     dom.console.log("Sending vote")
     try
       val rankingMap: Map[Movie, Int] = currentRanking.zipWithIndex.map { case (m, i) => m -> (i + 1) }.toMap
       val commentsMap: Map[Movie, String] = currentComments.flatMap { case (movieId, txt) =>
-        currentRanking.find(_.id == movieId).map(m => m -> txt)
+        if txt.trim.nonEmpty then lastMovies.find(_.id == movieId).map(m => m -> txt)
+        else None
       }.toMap
       val commentsPayload = if commentsMap.isEmpty then None else Some(commentsMap)
 
@@ -316,9 +369,50 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         e.printStackTrace()
 
   def renderRoundResults(v: RoundResultsView): Frag =
-    div(textAlign := "center")(div(marginBottom := "20px")(brandHeader), h2(color := "black", s"Round ${v.roundNumber} Winner: ${v.winner.title}"), img(src := v.winner.posterUrl, width := "70%", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)"), p("Next round comming..."))
+    val winnerComments: Seq[(UserId, String)] = v.allVotes.toSeq.flatMap { case (uId, vote) =>
+      vote.comments.flatMap { commentsMap =>
+        commentsMap.find(_._1.id == v.winner.id).map(_._2)
+      }.filter(_.nonEmpty).map(c => (uId, c))
+    }
+    div(textAlign := "center")(
+      div(marginBottom := "20px")(brandHeader),
+      h2(color := "black", s"Round ${v.roundNumber} Winner: ${v.winner.title}"),
+      img(src := v.winner.posterUrl, width := "70%", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)"),
+      if winnerComments.nonEmpty then
+        div(
+          marginTop := "20px",
+          padding := "15px",
+          backgroundColor := "#f9f9f9",
+          borderRadius := "8px",
+          maxWidth := "600px",
+          marginLeft := "auto",
+          marginRight := "auto"
+        )(
+          h3(color := "#555", marginBottom := "10px", "Comments about this movie:"),
+          for (uId, comment) <- winnerComments yield
+            div(
+              textAlign := "left",
+              padding := "8px 12px",
+              marginBottom := "8px",
+              backgroundColor := "white",
+              borderRadius := "5px",
+              border := "1px solid #ddd"
+            )(
+              span(fontWeight := "bold", color := "#b69b58", s"$uId: "),
+              span(comment)
+            )
+        )
+      else
+        span(),
+      p(marginTop := "20px", "Next round coming...")
+    )
 
   def renderFinalResults(v: FinalResultsView): Frag =
+    val winnerComments: Seq[(UserId, String)] = v.finalRoundVotes.toSeq.flatMap { case (uId, vote) =>
+      vote.comments.flatMap { commentsMap =>
+        commentsMap.find(_._1.id == v.ultimateWinner.id).map(_._2)
+      }.filter(_.nonEmpty).map(c => (uId, c))
+    }
     div(textAlign := "center", style := "display: flex; flex-direction: column; align-items: center;")(
       brandHeader,
       h1("FINAL WINNER"),
@@ -352,5 +446,30 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
           if v.ultimateWinner.actors.nonEmpty then p(b("Actors: "), v.ultimateWinner.actors.mkString(", "), ", ...") else "",
           p(b("Synopsis: "), v.ultimateWinner.synopsis)
         )
-      )
+      ),
+      if winnerComments.nonEmpty then
+        div(
+          marginTop := "20px",
+          padding := "15px",
+          backgroundColor := "#f9f9f9",
+          borderRadius := "8px",
+          maxWidth := "600px",
+          width := "100%"
+        )(
+          h3(color := "#555", marginBottom := "10px", "Comments about the winner:"),
+          for (uId, comment) <- winnerComments yield
+            div(
+              textAlign := "left",
+              padding := "8px 12px",
+              marginBottom := "8px",
+              backgroundColor := "white",
+              borderRadius := "5px",
+              border := "1px solid #ddd"
+            )(
+              span(fontWeight := "bold", color := "#b69b58", s"$uId: "),
+              span(comment)
+            )
+        )
+      else
+        span()
     )
