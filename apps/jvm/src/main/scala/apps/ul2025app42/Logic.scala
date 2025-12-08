@@ -13,7 +13,7 @@ class Logic extends StateMachine[Event, State, View]:
 
   private val MOVIES_PER_ROUND = 5
   private val RESULTS_PAUSE_MS = 3000
-  private val MIN_PLAYERS = 2
+  private val MIN_PLAYERS = 1
   private val VALID_ROUND_COUNTS = Set(1, 2, 3)
   private val movieLibrary: List[Movie] = loadMoviesFromDisk("movies.json")
 
@@ -162,7 +162,7 @@ class Logic extends StateMachine[Event, State, View]:
     else if !state.isConfigured then
       Failure(IllegalMoveException("Game not configured (set rounds and vote method first)"))
     else if state.players.size < MIN_PLAYERS then
-      Failure(IllegalMoveException(s"Need at least $MIN_PLAYERS players to start"))
+      Failure(IllegalMoveException(s"Need at least one player to start"))
     else
       val movies = selectRandomMovies(movieLibrary, MOVIES_PER_ROUND, Set.empty)
       val newState = state.copy(
