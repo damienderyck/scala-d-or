@@ -11,8 +11,9 @@ import cs214.webapp.UserId
  * @param actors cast list (may be empty)
  * @param synopsis short description used by the UI
  * @param posterUrl poster image URL
+ * @param videoUrl video URL (e.g., YouTube)
  */
-case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String)
+case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String, videoUrl: String)
 
 /**
  * A ranked vote submitted by a user (also known as tier list).

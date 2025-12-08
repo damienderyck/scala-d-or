@@ -16,7 +16,8 @@ class MovieDatabaseTests extends FunSuite:
     year = 2024,
     actors = Seq("Actor A", "Actor B"),
     synopsis = "A test synopsis.",
-    posterUrl = "http://test.url/img.jpg"
+    posterUrl = "http://test.url/img.jpg",
+    videoUrl = "http://test.url/video.mp4"
   )
 
   private val tinyLibrary = List(
