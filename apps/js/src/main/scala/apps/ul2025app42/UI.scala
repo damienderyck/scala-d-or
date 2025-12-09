@@ -220,7 +220,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     )(
       h2(margin := "0 0 20px 0", color := "#333", textAlign := "center", "Game Configuration"),
       
-      div(marginBottom := "20px")(
+      div(marginBottom := "30px")(
         p(fontWeight := "bold", marginBottom := "10px", color := "#555", "1. Select Voting Method:"),
         div(display := "flex", justifyContent := "space-between")(
           methodControl("Borda Count", VoteMethod.Borda),
@@ -228,8 +228,6 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
           methodControl("Kemeny-Young", VoteMethod.Kemeny)
         )
       ),
-
-      hr(borderTop := "1px solid #eee", margin := "20px 0"),
       
       div(marginBottom := "25px")(
         p(fontWeight := "bold", marginBottom := "10px", color := "#555", "2. Select Number of Round(s):"),
