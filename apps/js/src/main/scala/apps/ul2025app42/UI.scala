@@ -282,8 +282,11 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
     div(cls := "container")(
       posterStyles,
-      if v.hasSubmitted then 
-        div(textAlign := "center", color := "green", marginTop := "50px")(h1("✅"), p("Vote Submitted! Waiting for others..."))
+      if v.hasSubmitted then
+        div(textAlign := "center", color := "green")(
+          brandHeader,
+          img(src := "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ2I3ZHh5Z3hyMnNxMTkwY25sd28wY3Qzd2gxdnZwdjAzYTNpbTV1MCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QBd2kLB5qDmysEXre9/giphy.gif", width := "576px", marginTop := "20px", borderRadius := "8px"),
+          p("✅ Vote Submitted! Waiting for others..."))
       else 
         renderInteractiveVoting(v)
     )
