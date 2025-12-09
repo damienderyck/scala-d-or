@@ -89,12 +89,7 @@ object Wire extends AppWire[Event, View]:
           case "ConfigureGame" =>
             val numRounds = obj("numRounds").num.toInt
             val voteMethodStr = obj("voteMethod").str
-
-            val voteMethod = voteMethodStr match
-              case "Borda"    => VoteMethod.Borda
-              case "Copeland" => VoteMethod.Copeland
-              case "Kemeny"   => VoteMethod.Kemeny
-              case other      => throw DecodingException(s"Invalid vote method: $other")
+            val voteMethod = decodeVoteMethod(voteMethodStr)
 
             ConfigureGame(numRounds, voteMethod)
 
