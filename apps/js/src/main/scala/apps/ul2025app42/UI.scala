@@ -42,8 +42,8 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       """
       .poster-card {
         position: relative;
-        width: 130px;
-        height: 200px;
+        width: 182px;
+        height: 273px;
         border-radius: 8px;
         transition: transform 0.2s ease;
       }
@@ -51,7 +51,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         width: 100%;
         height: 100%;
         position: relative;
-        border-radius: 4px;
+        border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
       }
@@ -107,7 +107,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         display: flex;
         flex-direction: column;
         align-items: center;
-        width: 130px;
+        width: 182px;
       }
       """
     ))
@@ -215,7 +215,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
     div(
       border := "1px solid #ddd", padding := "25px", borderRadius := "8px",
-      width := "550px", maxWidth := "95%", backgroundColor := "white",
+      width := "100%", backgroundColor := "white",
       boxShadow := "0 4px 12px rgba(0,0,0,0.1)"
     )(
       h2(margin := "0 0 20px 0", color := "#333", textAlign := "center", "Game Configuration"),
@@ -342,12 +342,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
       // Movie Grid
       div(
-        style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px;"
+        style := "width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px"
       )(
         for movie <- v.movies yield
           val rankIndex = currentRanking.indexWhere(_.id == movie.id)
           val isRanked = rankIndex >= 0
-          div(cls := "movie-container", margin := "8px")(
+          div(cls := "movie-container")(
             div(
               id := s"poster-card-${movie.id}",
               cls := "poster-card",
@@ -384,7 +384,6 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
           )
       ),
 
-      br(),
       div(height := "20px", marginBottom := "10px")( 
         // Error Message Area
         p(
@@ -397,15 +396,15 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         )
       ),
 
-      div(style := "margin-top: 10px; text-align: center;")( 
+      div(style := "text-align: center;")( 
         // Action Buttons
         button(
-          style := "padding: 10px 20px; background-color: white; border: 1px solid #ccc; cursor: pointer; margin-right: 10px; border-radius: 5px;",
+          style := "width: 182px; padding: 10px 20px; background-color: white; border: 1px solid #ccc; cursor: pointer; margin-right: 15px; border-radius: 5px;",
           onclick := { () => onReset() }, "Reset Ranks"
         ),
         button(
           id := "submit-btn",
-          style := s"padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "#b69b58" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
+          style := s"width: 182px; padding: 10px 20px; background-color: ${if currentRanking.size == maxSelectable then "#b69b58" else "#ccc"}; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;",
           onclick := { () => checkAndSubmit() },
           "Submit Ranking"
         )
@@ -474,35 +473,35 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
     div(textAlign := "center")(
       div(marginBottom := "20px")(brandHeader),
       h2(color := "black", s"Round ${v.roundNumber} Winner: ${v.winner.title}"),
-      img(src := v.winner.posterUrl, width := "70%", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)"),
-      // Display comments if available
-      if winnerComments.nonEmpty then
-        div(
-          marginTop := "20px",
-          padding := "15px",
-          backgroundColor := "#f9f9f9",
-          borderRadius := "8px",
-          maxWidth := "600px",
-          marginLeft := "auto",
-          marginRight := "auto"
-        )(
-          h3(color := "#555", marginBottom := "10px", "Comments about this movie:"),
-          for (uId, comment) <- winnerComments yield
-            div(
-              textAlign := "left",
-              padding := "8px 12px",
-              marginBottom := "8px",
-              backgroundColor := "white",
-              borderRadius := "5px",
-              border := "1px solid #ddd"
-            )(
-              span(fontWeight := "bold", color := "#b69b58", s"$uId: "),
-              span(comment)
-            )
-        )
-      else
-        span(),
-      p(marginTop := "20px", "Next round coming...")
+      div(display := "flex", alignItems := "flex-start", justifyContent := "center", marginTop := "20px")(
+        img(src := v.winner.posterUrl, width := "273px", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)", flexShrink := "0", marginTop := "0px", marginRight := "30px"),
+        if winnerComments.nonEmpty then
+          div(
+            padding := "15px",
+            backgroundColor := "#f9f9f9",
+            borderRadius := "8px",
+            width := "273px",
+            height := "409.5px",
+            border := "1px solid #ddd"
+          )(
+            h4(color := "#555", marginBottom := "10px", marginTop := "0px", "Comments about this movie:"),
+            for (uId, comment) <- winnerComments yield
+              div(
+                textAlign := "left",
+                padding := "8px 12px",
+                marginBottom := "8px",
+                backgroundColor := "white",
+                borderRadius := "5px",
+                border := "1px solid #ddd"
+              )(
+                span(fontWeight := "bold", color := "#b69b58", s"$uId: "),
+                span(comment)
+              )
+          )
+        else
+          span()
+      ),
+      p(marginTop := "40px", "Next round coming...")
     )
 
   /**
@@ -539,6 +538,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
         border := "1px solid #ddd",
         borderRadius := "8px",
         backgroundColor := "#f9f9f9",
+        boxShadow := "0 4px 12px rgba(0,0,0,0.1)",
         display := "flex",
         alignItems := "center"
       )(
@@ -554,14 +554,14 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       // Display comments if available
       if winnerComments.nonEmpty then
         div(
-          marginTop := "20px",
           padding := "15px",
           backgroundColor := "#f9f9f9",
           borderRadius := "8px",
           maxWidth := "600px",
-          width := "100%"
+          width := "100%",
+          border := "1px solid #ddd",
         )(
-          h3(color := "#555", marginBottom := "10px", "Comments about the winner:"),
+          h3(color := "black", marginBottom := "10px", "Comments about the winner:"),
           for (uId, comment) <- winnerComments yield
             div(
               textAlign := "left",
