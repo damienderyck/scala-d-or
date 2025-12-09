@@ -472,7 +472,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
       div(marginBottom := "20px")(brandHeader),
       h2(color := "black", s"Round ${v.roundNumber} Winner: ${v.winner.title}"),
       div(display := "flex", alignItems := "flex-start", justifyContent := "center", marginTop := "20px")(
-        img(src := v.winner.posterUrl, width := "273px", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)", flexShrink := "0", marginTop := "0px", marginRight := "30px"),
+        img(src := v.winner.posterUrl, width := "273px", height := "409.5px", borderRadius := "8px", boxShadow := "0 4px 8px rgba(0, 0, 0, 0.2)", flexShrink := "0", marginTop := "0px", marginRight := "30px"),
         if winnerComments.nonEmpty then
           div(
             padding := "15px",
