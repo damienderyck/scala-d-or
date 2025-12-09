@@ -562,7 +562,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
           width := "100%",
           border := "1px solid #ddd",
         )(
-          h3(color := "black", marginBottom := "10px", "Comments about the winner:"),
+          h3(color := "black", marginTop := "0px", marginBottom := "10px", "Comments about the winner:"),
           for (uId, comment) <- winnerComments yield
             div(
               textAlign := "left",
