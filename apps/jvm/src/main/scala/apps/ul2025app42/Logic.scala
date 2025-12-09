@@ -320,7 +320,7 @@ class Logic extends StateMachine[Event, State, View]:
     else
       state.copy(
         currentPhase = GamePhase.FinalRound,
-        currentRoundNumber = state.currentRoundNumber,
+        currentRoundNumber = state.currentRoundNumber + 1,
         currentMovies = state.roundWinners,
         votes = Map.empty,
         hasVoted = state.players.map(_ -> false).toMap
