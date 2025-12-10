@@ -81,37 +81,38 @@ class MovieDatabaseTests extends FunSuite:
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie ID") {
-    val invalidMovie = testMovie.copy(id = "")
+  test("Movie: constructor should throw exception for empty ID") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(id = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie Title") {
-    val invalidMovie = testMovie.copy(title = "")
+  test("Movie: constructor should throw exception for empty Title") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(title = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie Director") {
-    val invalidMovie = testMovie.copy(director = "")
+  test("Movie: constructor should throw exception for empty Director") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(director = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie Synopsis") {
-    val invalidMovie = testMovie.copy(synopsis = "")
+  test("Movie: constructor should throw exception for empty Synopsis") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(synopsis = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie PosterUrl") {
-    val invalidMovie = testMovie.copy(posterUrl = "")
+  test("Movie: constructor should throw exception for empty PosterUrl") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(posterUrl = "")
+    }
+  }
+
+  test("Movie: constructor should throw exception for invalid year") {
+    intercept[IllegalArgumentException] {
+      testMovie.copy(year = 1700)
     }
   }

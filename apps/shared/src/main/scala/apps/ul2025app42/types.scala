@@ -12,14 +12,21 @@ import cs214.webapp.UserId
  * @param synopsis short description used by the UI
  * @param posterUrl poster image URL
  */
-case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String)
+case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String) {
+    require(id.nonEmpty, "Movie ID cannot be empty")
+    require(title.nonEmpty, "Movie title cannot be empty")
+    require(director.nonEmpty, "Movie director cannot be empty")
+    require(year > 1800 && year <= 2100, s"Movie year must be reasonable, got $year")
+    require(synopsis.nonEmpty, "Movie synopsis cannot be empty")
+    require(posterUrl.nonEmpty, "Movie poster URL cannot be empty")
+}
 
 /**
  * A ranked vote submitted by a user (also known as tier list).
  *
  * `ranking` is a complete mapping from every candidate `Movie` in the election
  * to a unique integer position (1 = top choice). The `ranking` needs to
- * be complete (every candidate listed) and contain no duplicate positions 
+ * be complete (every candidate listed) and contain no duplicate positions
  * otherwise `RankAggregator`'s methods preconditions will fail.
  *
  * `comments` is an optional map of text notes per movie and is not used
@@ -29,7 +36,13 @@ case class Movie(id: String, title: String, director: String, year: Int, actors:
  * @param ranking map from Movie -> Int (position)
  * @param comments optional comments attached to movies
  */
-case class Vote(userId: UserId, ranking: Map[Movie, Int], comments: Option[Map[Movie, String]])
+case class Vote(userId: UserId, ranking: Map[Movie, Int], comments: Option[Map[Movie, String]]) {
+    require(ranking.nonEmpty, "Vote ranking cannot be empty")
+    require(ranking.values.toSet.size == ranking.size, "Vote rankings must have unique positions")
+    require(ranking.values.forall(_ >= 1), "Vote positions must be positive")
+    require(ranking.values.toSet == (1 to ranking.size).toSet, "Vote positions must be consecutive from 1 to N")
+    require(comments.forall(_.keySet.subsetOf(ranking.keySet)), "Comments must only be for ranked movies")
+}
 
 /**
  * Supported aggregation methods. If there is any additions here
@@ -78,10 +91,26 @@ case class State(
     hasVoted: Map[UserId, Boolean],
     roundHistory: Seq[RoundSummary] = Seq.empty
 ) {
-    def isConfigured: Boolean = numRounds.isDefined && voteMethod.isDefined
+    require(players.nonEmpty, "Players list cannot be empty")
+    require(players.contains(creator), "Creator must be in players list")
+    require(currentRoundNumber >= 0, "Round number cannot be negative")
+    require(hasVoted.keySet == players.toSet, "hasVoted must contain exactly all players")
+    require(votes.keySet.subsetOf(players.toSet), "All votes must be from players")
+    require(numRounds.forall(n => n >= 1 && n <= 3), "numRounds must be between 1 and 3 if defined")
+    require(roundWinners.size <= numRounds.getOrElse(3), "Cannot have more winners than rounds")
+    require(roundHistory.size == roundWinners.size, "Round history size must match winners size")
+
+    def isConfigured: Boolean = (numRounds.isDefined && voteMethod.isDefined)
+      .ensuring(result => !result || (numRounds.isDefined && voteMethod.isDefined))
+
     def allPlayersVoted: Boolean = hasVoted.values.forall(identity)
-    def isCreator(userId: UserId): Boolean = userId == creator
+      .ensuring(result => result == players.forall(p => hasVoted.getOrElse(p, false)))
+
+    def isCreator(userId: UserId): Boolean = (userId == creator)
+      .ensuring(result => result == (userId == creator))
+
     def votedCount: Int = hasVoted.count(_._2)
+      .ensuring(count => count >= 0 && count <= players.size)
 }
 
 object State {
@@ -120,7 +149,10 @@ case class LobbyView(
     configuration: Option[GameConfiguration],
     waitingForCreator: Boolean,
     players: Seq[UserId]
-) extends View
+) extends View {
+    require(players.nonEmpty, "Players list cannot be empty")
+    require(!configuration.isDefined || !waitingForCreator, "Cannot be waiting if configured")
+}
 
 case class GameConfiguration(
     numRounds: Int,
