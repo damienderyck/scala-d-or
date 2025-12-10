@@ -273,22 +273,6 @@ object Wire extends AppWire[Event, View]:
       }
 
   /**
-   * Helper: Validates movie requirements.
-   * 
-   * @param m Movie case class
-   * 
-   * @return Movie case class if requirements are met
-   * @throws IllegalArgumentException if requirements are not met
-   */
-  private def movieRequirements(m: Movie): Movie =
-    require(m.id.nonEmpty, "Movie ID cannot be empty")
-    require(m.title.nonEmpty, "Movie title cannot be empty")
-    require(m.director.nonEmpty, "Movie director cannot be empty")
-    require(m.synopsis.nonEmpty, "Movie synopsis cannot be empty")
-    require(m.posterUrl.nonEmpty, "Movie poster URL cannot be empty")
-    m
-
-  /**
    * Helper: Converts a generic ujson Value into a Movie Case Class.
    * 
    * @param item ujson Value representing a Movie
@@ -306,7 +290,7 @@ object Wire extends AppWire[Event, View]:
     require(item.obj.contains("posterUrl"), "Movie must have a poster URL")
     require(item.obj.contains("videoUrl"), "Movie must have a video URL")
 
-    movieRequirements(Movie(
+    Movie(
       id = item("id").str,
       title = item("title").str,
       director = item("director").str,
@@ -325,7 +309,6 @@ object Wire extends AppWire[Event, View]:
    * @return ujson Object representing the Movie
    */
   private def movieToJson(m: Movie): ujson.Obj =
-    movieRequirements(m)
     ujson.Obj(
       "id" -> m.id,
       "title" -> m.title,
