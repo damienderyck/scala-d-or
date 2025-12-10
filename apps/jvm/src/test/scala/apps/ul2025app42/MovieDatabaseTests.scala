@@ -93,37 +93,32 @@ class MovieDatabaseTests extends FunSuite:
     assertEquals(selection.size, 5)
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie ID") {
-    val invalidMovie = testMovie.copy(id = "")
+  test("Movie constructor throws exception for empty Movie ID") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(id = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie Title") {
-    val invalidMovie = testMovie.copy(title = "")
+  test("Movie constructor throws exception for empty Movie Title") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(title = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie Director") {
-    val invalidMovie = testMovie.copy(director = "")
+  test("Movie constructor throws exception for empty Movie Director") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(director = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie Synopsis") {
-    val invalidMovie = testMovie.copy(synopsis = "")
+  test("Movie constructor throws exception for empty Movie Synopsis") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(synopsis = "")
     }
   }
 
-  test("Wire: serializeMovies should throw exception for empty Movie PosterUrl") {
-    val invalidMovie = testMovie.copy(posterUrl = "")
+  test("Movie constructor throws exception for empty Movie PosterUrl") {
     intercept[IllegalArgumentException] {
-      Wire.serializeMovies(List(invalidMovie))
+      testMovie.copy(posterUrl = "")
     }
   }

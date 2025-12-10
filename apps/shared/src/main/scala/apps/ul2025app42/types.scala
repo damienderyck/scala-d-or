@@ -13,7 +13,6 @@ import cs214.webapp.UserId
  * @param posterUrl poster image URL
  * @param videoUrl video URL (e.g., YouTube)
  */
-<<<<<<< apps/shared/src/main/scala/apps/ul2025app42/types.scala
 case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String, videoUrl: String) {
     require(id.nonEmpty, "Movie ID cannot be empty")
     require(title.nonEmpty, "Movie title cannot be empty")
@@ -22,9 +21,6 @@ case class Movie(id: String, title: String, director: String, year: Int, actors:
     require(posterUrl.nonEmpty, "Movie poster URL cannot be empty")
     require(videoUrl.nonEmpty, "Movie poster URL cannot be empty")
 }
-=======
-case class Movie(id: String, title: String, director: String, year: Int, actors: Seq[String], synopsis: String, posterUrl: String, videoUrl: String)
->>>>>>> apps/shared/src/main/scala/apps/ul2025app42/types.scala
 
 /**
  * A ranked vote submitted by a user (also known as tier list).

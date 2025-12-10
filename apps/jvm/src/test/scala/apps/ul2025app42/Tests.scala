@@ -5,10 +5,10 @@ import munit.FunSuite
 
 class Tests extends FunSuite:
 
-	private val movieA = Movie("a", "A bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
-	private val movieB = Movie("b", "B bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
-	private val movieC = Movie("c", "C bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
-	private val movieD = Movie("d", "D bout de souffle", "Godard", 2020, Seq.empty, "", "", "")
+	private val movieA = Movie("a", "A bout de souffle", "Godard", 2020, Seq.empty, "a", "a", "a")
+	private val movieB = Movie("b", "B bout de souffle", "Godard", 2020, Seq.empty, "b", "b", "b")
+	private val movieC = Movie("c", "C bout de souffle", "Godard", 2020, Seq.empty, "c", "c", "c")
+	private val movieD = Movie("d", "D bout de souffle", "Godard", 2020, Seq.empty, "d", "d", "d")
 
 	private def vote(id: String, ranking: (Movie, Int)*): Vote =
 		Vote(id, ranking.toMap, None)
@@ -221,78 +221,20 @@ class Tests extends FunSuite:
 		}
 	}
 
-	test("bordaWinner throws on votes without any ranked movies") {
-		val votes = List(
-			Vote("u1", Map.empty, None)
-		)
-
+	test("Vote constructor throws on votes without any ranked movies") {
 		intercept[IllegalArgumentException] {
-			RankAggregator.aggregate(VoteMethod.Borda, votes)
+			Vote("u1", Map.empty, None)
 		}
 	}
 
-	test("copelandWinner throws on votes without any ranked movies") {
-		val votes = List(
-			Vote("u1", Map.empty, None)
-		)
-
+	test("Vote constructor throws when a vote assigns duplicate ranks") {
 		intercept[IllegalArgumentException] {
-			RankAggregator.aggregate(VoteMethod.Copeland, votes)
-		}
-	}
-
-	test("kemenyWinner throws on votes without any ranked movies") {
-		val votes = List(
-			Vote("u1", Map.empty, None)
-		)
-
-		intercept[IllegalArgumentException] {
-			RankAggregator.aggregate(VoteMethod.Kemeny, votes)
-		}
-	}
-
-	test("bordaWinner throws when a vote assigns duplicate ranks") {
-		val votes = List(
 			vote(
 				"u1",
 				movieA -> 1,
 				movieB -> 2,
 				movieC -> 2 
 			)
-		)
-
-		intercept[IllegalArgumentException] {
-			RankAggregator.aggregate(VoteMethod.Borda, votes)
-		}
-	}
-
-	test("copelandWinner throws when a vote assigns duplicate ranks") {
-		val votes = List(
-			vote(
-				"u1",
-				movieA -> 1,
-				movieB -> 2,
-				movieC -> 2
-			)
-		)
-
-		intercept[IllegalArgumentException] {
-			RankAggregator.aggregate(VoteMethod.Copeland, votes)
-		}
-	}
-
-	test("kemenyWinner throws when a vote assigns duplicate ranks") {
-		val votes = List(
-			vote(
-				"u1",
-				movieA -> 1,
-				movieB -> 2,
-				movieC -> 2
-			)
-		)
-
-		intercept[IllegalArgumentException] {
-			RankAggregator.aggregate(VoteMethod.Kemeny, votes)
 		}
 	}
 
@@ -327,4 +269,3 @@ class Tests extends FunSuite:
 		assertEquals(RankAggregator.aggregate(VoteMethod.Borda, votes), movieB)
 		assertEquals(RankAggregator.aggregate(VoteMethod.Kemeny, votes), movieA)
 	}
-

@@ -299,7 +299,7 @@ object Wire extends AppWire[Event, View]:
       synopsis = item("synopsis").str,
       posterUrl = item("posterUrl").str,
       videoUrl = item("videoUrl").str
-    ))
+    )
 
   /**
    * Helper: Converts a Movie Case Class into a generic ujson Object.
