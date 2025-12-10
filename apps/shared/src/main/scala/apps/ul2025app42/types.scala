@@ -16,7 +16,6 @@ case class Movie(id: String, title: String, director: String, year: Int, actors:
     require(id.nonEmpty, "Movie ID cannot be empty")
     require(title.nonEmpty, "Movie title cannot be empty")
     require(director.nonEmpty, "Movie director cannot be empty")
-    require(year > 1800 && year <= 2100, s"Movie year must be reasonable, got $year")
     require(synopsis.nonEmpty, "Movie synopsis cannot be empty")
     require(posterUrl.nonEmpty, "Movie poster URL cannot be empty")
 }
@@ -93,7 +92,7 @@ case class State(
 ) {
     require(players.nonEmpty, "Players list cannot be empty")
     require(players.contains(creator), "Creator must be in players list")
-    require(currentRoundNumber >= 0, "Round number cannot be negative")
+    require(currentRoundNumber >= 0 && currentRoundNumber <= numRounds.getOrElse(3), "Round number cannot be negative or exceed numRounds")
     require(hasVoted.keySet == players.toSet, "hasVoted must contain exactly all players")
     require(votes.keySet.subsetOf(players.toSet), "All votes must be from players")
     require(numRounds.forall(n => n >= 1 && n <= 3), "numRounds must be between 1 and 3 if defined")
