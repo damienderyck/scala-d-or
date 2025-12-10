@@ -94,11 +94,11 @@ case class State(
 ) {
     require(players.nonEmpty, "Players list cannot be empty")
     require(players.contains(creator), "Creator must be in players list")
-    require(currentRoundNumber >= 0 && currentRoundNumber <= numRounds.getOrElse(3), "Round number cannot be negative or exceed numRounds")
+    require(currentRoundNumber >= 0 && currentRoundNumber <= numRounds.getOrElse(3) + 1, "Round number cannot be negative or exceed numRounds + 1 (final round)")
     require(hasVoted.keySet == players.toSet, "hasVoted must contain exactly all players")
     require(votes.keySet.subsetOf(players.toSet), "All votes must be from players")
     require(numRounds.forall(n => n >= 1 && n <= 3), "numRounds must be between 1 and 3 if defined")
-    require(roundWinners.size <= numRounds.getOrElse(3), "Cannot have more winners than rounds")
+    require(roundWinners.size <= numRounds.getOrElse(3) + 1, "Cannot have more winners than rounds + 1 (final round)")
     require(roundHistory.size == roundWinners.size, "Round history size must match winners size")
 
     def isConfigured: Boolean = (numRounds.isDefined && voteMethod.isDefined)

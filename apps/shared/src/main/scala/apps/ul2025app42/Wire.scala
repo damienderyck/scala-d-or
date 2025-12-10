@@ -97,19 +97,7 @@ object Wire extends AppWire[Event, View]:
             StartGame
 
           case "SubmitRanking" =>
-            val rankingObj = obj("ranking").obj
-            val ranking = rankingObj.map { case (movieId, posJson) =>
-              Movie(movieId, "", "", 0, Seq.empty, "", "", "") -> posJson.num.toInt
-            }.toMap
-
-            val comments =
-              if obj("comments") == Null then None
-              else
-                val commentsObj = obj("comments").obj
-                Some(commentsObj.map { case (movieId, commentJson) =>
-                  Movie(movieId, "", "", 0, Seq.empty, "", "", "") -> commentJson.str
-                }.toMap)
-
+            val (ranking, comments) = decodeRankingAndComments(obj)
             SubmitRanking(ranking, comments)
 
           case other =>
@@ -281,15 +269,6 @@ object Wire extends AppWire[Event, View]:
    * @throws IllegalArgumentException if a required field is missing
    */
   private def jsonToMovie(item: ujson.Value): Movie =
-    require(item.obj.contains("id"), "Movie must have an id")
-    require(item.obj.contains("title"), "Movie must have a title")
-    require(item.obj.contains("director"), "Movie must have a director")
-    require(item.obj.contains("year"), "Movie must have a year")
-    require(item.obj.contains("actors"), "Movie must have actors or an empty list")
-    require(item.obj.contains("synopsis"), "Movie must have a synopsis")
-    require(item.obj.contains("posterUrl"), "Movie must have a poster URL")
-    require(item.obj.contains("videoUrl"), "Movie must have a video URL")
-
     Movie(
       id = item("id").str,
       title = item("title").str,
@@ -345,10 +324,13 @@ object Wire extends AppWire[Event, View]:
   private def decodeVote(json: Value): Vote =
     val obj = json.obj
     val userId = mkUserId(obj("userId").str)
+    val (ranking, comments) = decodeRankingAndComments(obj)
+    Vote(userId, ranking, comments)
 
+  private def decodeRankingAndComments(obj: ujson.Obj): (Map[Movie, Int], Option[Map[Movie, String]]) =
     val rankingObj = obj("ranking").obj
     val ranking = rankingObj.map { case (movieId, posJson) =>
-      Movie(movieId, "", "", 0, Seq.empty, "", "", "") -> posJson.num.toInt
+      Movie(movieId, "stub", "stub", 0, Seq.empty, "stub", "stub", "stub") -> posJson.num.toInt
     }.toMap
 
     val comments =
@@ -356,10 +338,10 @@ object Wire extends AppWire[Event, View]:
       else
         val commentsObj = obj("comments").obj
         Some(commentsObj.map { case (movieId, commentJson) =>
-          Movie(movieId, "", "", 0, Seq.empty, "", "", "") -> commentJson.str
+          Movie(movieId, "stub", "stub", 0, Seq.empty, "stub", "stub", "stub") -> commentJson.str
         }.toMap)
 
-    Vote(userId, ranking, comments)
+    (ranking, comments)
 
   private def decodeVoteMethod(str: String): VoteMethod =
     str match
