@@ -9,12 +9,18 @@ package apps.ul2025app42
   positions (see `verifyVotes`).
  */
 object RankAggregator:
+
   /**
    * Aggregate the given `votes` using the provided `method` and return
    * the selected winning `Movie`.
    *
    * This function is simply a dispatcher. Algorithm-specific behaviour
    * is implemented in the private helper methods.
+   * 
+   * @param method aggregation method to use
+   * @param votes list of ranked votes to aggregate
+   * 
+   * @return the winning Movie according to the aggregation method
    */
   def aggregate(method: VoteMethod, votes: List[Vote]): Movie = 
     method match
@@ -32,6 +38,10 @@ object RankAggregator:
    *   `1..N` where `N` is the number of candidates
    *
    * The returned `Set[Movie]` is used by the ranking algorithms.
+   * 
+   * @param votes list of votes to validate
+   * 
+   * @return the set of candidates ranked in the votes
    */
   private def verifyVotes(votes: List[Vote]): Set[Movie] =
     require(votes.nonEmpty)
@@ -61,6 +71,10 @@ object RankAggregator:
    * position: top choice receives `N` points, next `N-1`, ... bottom 1.
    * 
    * Borda rewards broad & average support across all rankings.
+   * 
+   * @param votes list of votes to aggregate
+   * 
+   * @return the winning Movie according to Borda count
    */
   private def bordaWinner(votes: List[Vote]): Movie =
     val candidateSet = verifyVotes(votes)
@@ -92,6 +106,10 @@ object RankAggregator:
    * duel scores +1 for a win, +0.5 for a tie.
    * 
    * Copeland rewards options that win the most head-to-head matchups.
+   * 
+   * @param votes list of votes to aggregate
+   * 
+   * @return the winning Movie according to Copeland method
    */
   private def copelandWinner(votes: List[Vote]): Movie =
     val candidateSet = verifyVotes(votes)
@@ -137,6 +155,10 @@ object RankAggregator:
    * Ps: As this is the exact implementation of the Kemeny-Young Method 
    * the algo has O(N! * N^2) complexity and is only suitable 
    * for small candidate sets.
+   * 
+   * @param votes list of votes to aggregate
+   * 
+   * @return the winning Movie according to Kemeny method
    */
   private def kemenyWinner(votes: List[Vote]): Movie =
     val candidateSet = verifyVotes(votes)

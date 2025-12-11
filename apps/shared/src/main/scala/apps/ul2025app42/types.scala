@@ -114,6 +114,9 @@ case class State(
       .ensuring(count => count >= 0 && count <= players.size)
 }
 
+/**
+ * Companion object for State providing helper methods.
+ */
 object State {
     def initial(creator: UserId, allPlayers: Seq[UserId]): State =
         require(allPlayers.nonEmpty, "Must have at least one player")
@@ -145,6 +148,14 @@ object State {
  */
 sealed trait View
 
+/**
+ * View shown during the lobby phase.
+ *
+ * @param isCreator whether the viewing user is the game creator
+ * @param configuration optional game configuration if set
+ * @param waitingForCreator whether waiting for the creator to start/configure
+ * @param players list of current players in the lobby
+ */
 case class LobbyView(
     isCreator: Boolean,
     configuration: Option[GameConfiguration],
@@ -155,6 +166,12 @@ case class LobbyView(
     require(!configuration.isDefined || !waitingForCreator, "Cannot be waiting if configured")
 }
 
+/**
+ * Game configuration set by the creator before starting.
+ *
+ * @param numRounds number of rounds (1 to 3)
+ * @param voteMethod aggregation method to use
+ */
 case class GameConfiguration(
     numRounds: Int,
     voteMethod: VoteMethod
@@ -162,6 +179,15 @@ case class GameConfiguration(
     require(numRounds >= 1 && numRounds <= 3, s"Number of rounds must be between 1 and 3, got $numRounds")
 }
 
+/**
+ * View shown during an active ranking round.
+ *
+ * @param movies list of movies to rank
+ * @param roundNumber current round number (1-based)
+ * @param isFinalRound whether this is the final round
+ * @param hasSubmitted whether the viewing user has submitted their ranking
+ * @param playersReady map of players to their ready status
+ */
 case class RankingView(
     movies: Seq[Movie],
     roundNumber: Int,
@@ -174,6 +200,15 @@ case class RankingView(
     require(playersReady.nonEmpty, "Must have at least one player")
 }
 
+/**
+ * View shown after a round concludes, displaying results.
+ *
+ * @param roundNumber current round number (1-based)
+ * @param winner winning movie of the round
+ * @param allVotes map of all votes submitted in the round
+ * @param voteMethod aggregation method used
+ * @param totalRounds total number of rounds in the game
+ */
 case class RoundResultsView(
     roundNumber: Int,
     winner: Movie,
@@ -187,6 +222,14 @@ case class RoundResultsView(
     require(roundNumber <= totalRounds, s"Current round ($roundNumber) cannot exceed total rounds ($totalRounds)")
 }
 
+/**
+ * View shown after the final round concludes, displaying overall results.
+ *
+ * @param ultimateWinner overall winning movie of the game
+ * @param roundHistory sequence of round summaries
+ * @param finalRoundVotes map of all votes submitted in the final round
+ * @param voteMethod aggregation method used
+ */
 case class FinalResultsView(
     ultimateWinner: Movie,
     roundHistory: Seq[RoundSummary],
@@ -197,6 +240,13 @@ case class FinalResultsView(
     require(finalRoundVotes.nonEmpty, "Final round votes cannot be empty")
 }
 
+/**
+ * Summary of a completed round for historical record.
+ *
+ * @param roundNumber round number (1-based)
+ * @param movies list of movies in the round
+ * @param winner winning movie of the round
+ */
 case class RoundSummary(
     roundNumber: Int,
     movies: Seq[Movie],

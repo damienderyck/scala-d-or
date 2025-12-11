@@ -39,12 +39,15 @@ object Wire extends AppWire[Event, View]:
     require(jsonString.nonEmpty, "JSON string of movies cannot be empty")
     ujson.read(jsonString).arr.map(jsonToMovie).toList
 
-  // =========================================================================
-  // CLIENT-SERVER COMMUNICATION
-  // =========================================================================
-
   override object eventFormat extends WireFormat[Event]:
 
+    /**
+     * Encodes an Event into a ujson Value.
+     * 
+     * @param event Event case class
+     * 
+     * @return ujson Value representing the Event
+     */
     override def encode(event: Event): Value =
       event match
         case ConfigureGame(numRounds, voteMethod) =>
@@ -82,6 +85,13 @@ object Wire extends AppWire[Event, View]:
             "comments" -> commentsJson
           )
 
+    /**
+     * Decodes a ujson Value into an Event case class.
+     * 
+     * @param json ujson Value representing the Event
+     * 
+     * @return Event case class
+     */
     override def decode(json: Value): Try[Event] =
       Try {
         val obj = json.obj
@@ -104,8 +114,18 @@ object Wire extends AppWire[Event, View]:
             throw DecodingException(s"Unknown event type: $other")
       }
 
+  /**
+   * Wire protocol implementation for serializing Views to/from JSON.
+   */
   override object viewFormat extends WireFormat[View]:
 
+    /**
+     * Encodes a View into a ujson Value.
+     * 
+     * @param view View case class
+     * 
+     * @return ujson Value representing the View
+     */
     override def encode(view: View): Value =
       view match
         case LobbyView(isCreator, configuration, waitingForCreator, players) =>
@@ -189,6 +209,13 @@ object Wire extends AppWire[Event, View]:
             "voteMethod" -> Str(voteMethod.toString)
           )
 
+    /**
+     * Decodes a ujson Value into a View case class.
+     * 
+     * @param json ujson Value representing the View
+     * 
+     * @return View case class
+     */
     override def decode(json: Value): Try[View] =
       Try {
         val obj = json.obj
@@ -299,6 +326,13 @@ object Wire extends AppWire[Event, View]:
       "videoUrl" -> m.videoUrl
     )
 
+  /**
+   * Helper: Encodes a Vote into a ujson Value.
+   * 
+   * @param vote Vote case class
+   * 
+   * @return ujson Value representing the Vote
+   */
   private def encodeVote(vote: Vote): Value =
     val rankingJson = Obj.from(
       vote.ranking.map { case (movie, position) =>
@@ -321,12 +355,26 @@ object Wire extends AppWire[Event, View]:
       "comments" -> commentsJson
     )
 
+  /**
+    * Helper: Decodes a ujson Value into a Vote case class.
+    *
+    * @param json ujson Value representing the Vote
+    * 
+    * @return Vote case class
+    */
   private def decodeVote(json: Value): Vote =
     val obj = json.obj
     val userId = mkUserId(obj("userId").str)
     val (ranking, comments) = decodeRankingAndComments(obj)
     Vote(userId, ranking, comments)
 
+  /**
+    * Helper: Decodes ranking and comments from a ujson Object.
+    *
+    * @param obj ujson Object containing "ranking" and "comments"
+    * 
+    * @return Tuple of (ranking map, optional comments map)
+    */
   private def decodeRankingAndComments(obj: ujson.Obj): (Map[Movie, Int], Option[Map[Movie, String]]) =
     val rankingObj = obj("ranking").obj
     val ranking = rankingObj.map { case (movieId, posJson) =>
@@ -343,6 +391,13 @@ object Wire extends AppWire[Event, View]:
 
     (ranking, comments)
 
+  /**
+    * Helper: Decodes a VoteMethod from its string representation.
+    *
+    * @param str String representation of the VoteMethod
+    * 
+    * @return Corresponding VoteMethod enum value
+    */
   private def decodeVoteMethod(str: String): VoteMethod =
     str match
       case "Borda"    => VoteMethod.Borda

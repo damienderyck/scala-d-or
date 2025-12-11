@@ -6,8 +6,6 @@ import scala.util.{Try, Success, Failure}
 
 /**
  * State machine implementation for the movie voting game.
- *
- * Game flow: Lobby → RoundActive → RoundResults → (repeat) → FinalRound → FinalResults
  */
 class Logic extends StateMachine[Event, State, View]:
 
@@ -28,6 +26,10 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Creates initial game state with all players in the lobby.
+   * 
+   * @param clients list of connected players
+   * 
+   * @return initial State of the game
    */
   override def init(clients: Seq[UserId]): State =
     require(movieLibrary.size >= MOVIES_PER_ROUND,
@@ -45,6 +47,12 @@ class Logic extends StateMachine[Event, State, View]:
   /**
    * Handles state transitions based on user events.
    * Returns a sequence of actions (Render, Pause) to execute.
+   * 
+   * @param state current State of the game
+   * @param userId ID of the user triggering the event
+   * @param event Event triggered by the user
+   * 
+   * @return Try of sequence of Actions to perform
    */
   override def transition(state: State)(userId: UserId, event: Event): Try[Seq[Action[State]]] =
     require(state.players.contains(userId), s"User $userId is not a player in this game")
@@ -61,6 +69,11 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Projects internal state to user-specific view.
+   * 
+   * @param state current State of the game
+   * @param userId ID of the user requesting the view
+   * 
+   * @return View tailored for the user
    */
   override def project(state: State)(userId: UserId): View =
     require(state.players.contains(userId), s"User $userId is not a player in this game")
@@ -126,6 +139,13 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Handle ConfigureGame event - only creator can set rounds and vote method.
+   * 
+   * @param state current State of the game
+   * @param userId ID of the user triggering the event
+   * @param numRounds number of rounds to configure
+   * @param voteMethod vote aggregation method to configure
+   * 
+   * @return Try of sequence of Actions to perform
    */
   private def handleConfigureGame(
     state: State,
@@ -153,6 +173,11 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Handle StartGame event - transitions from Lobby to first RoundActive.
+   * 
+   * @param state current State of the game
+   * @param userId ID of the user triggering the event
+   * 
+   * @return Try of sequence of Actions to perform
    */
   private def handleStartGame(state: State, userId: UserId): Try[Seq[Action[State]]] =
     if !state.isCreator(userId) then
@@ -184,6 +209,13 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Handle SubmitRanking event
+   * 
+   * @param state current State of the game
+   * @param userId ID of the user triggering the event
+   * @param ranking user's ranking of movies
+   * @param comments optional comments on movies
+   * 
+   * @return Try of sequence of Actions to perform
    */
   private def handleSubmitRanking(
     state: State,
@@ -228,6 +260,10 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Handle round completion - compute winner and transition to results or next phase.
+   * 
+   * @param state current State of the game
+   * 
+   * @return Try of sequence of Actions to perform
    */
   private def handleRoundComplete(state: State): Try[Seq[Action[State]]] =
     require(state.allPlayersVoted, "All players must have voted")
@@ -282,6 +318,11 @@ class Logic extends StateMachine[Event, State, View]:
   /**
    * Determines next phase after RoundResults based on game progress.
    * `previousWasFinal` indicates whether the round that produced these results was a FinalRound.
+   * 
+   * @param state current State of the game
+   * @param previousWasFinal whether the previous round was the final round
+   * 
+   * @return State transitioned to the next phase
    */
   private def determineNextPhase(state: State, previousWasFinal: Boolean): State =
     require(state.currentPhase == GamePhase.RoundResults, "Must be in RoundResults phase")
@@ -333,6 +374,11 @@ class Logic extends StateMachine[Event, State, View]:
 
   /**
    * Validates ranking has the correct structure (all movies, positions 1-5).
+   * 
+   * @param ranking user's ranking of movies
+   * @param expectedMovies movies that should be ranked
+   * 
+   * @return Success if valid, Failure with IllegalMoveException if invalid
    */
   private def validateRanking(
     ranking: Map[Movie, Int],
@@ -353,6 +399,11 @@ class Logic extends StateMachine[Event, State, View]:
   /**
    * Resolves stub Movie objects from wire deserialization to actual Movie objects.
    * Wire protocol only sends movie IDs, so we need to match them with full metadata.
+   * 
+   * @param vote Vote object with stub Movies
+   * @param actualMovies list of actual Movie objects in the current round
+   * 
+   * @return Vote object with resolved Movies
    */
   private def resolveVote(vote: Vote, actualMovies: Seq[Movie]): Vote =
     require(actualMovies.nonEmpty, "Actual movies cannot be empty")
