@@ -24,9 +24,7 @@ class LogicTests extends FunSuite:
 
 	private val logic = Logic()
 
-	// ============================================================
 	// init() Tests
-	// ============================================================
 
 	test("Logic: init creates initial state with one player") {
 		val state = logic.init(Seq(userId1))
@@ -56,9 +54,7 @@ class LogicTests extends FunSuite:
 		}
 	}
 
-	// ============================================================
 	// project() Tests - LobbyView
-	// ============================================================
 
 	test("Logic: project returns LobbyView for creator in unconfigured lobby") {
 		val state = State.initial(userId1, Seq(userId1, userId2))
@@ -98,9 +94,7 @@ class LogicTests extends FunSuite:
 			case _ => fail("Expected LobbyView")
 	}
 
-	// ============================================================
 	// project() Tests - RankingView
-	// ============================================================
 
 	test("Logic: project returns RankingView for active round") {
 		val state = State.initial(userId1, Seq(userId1, userId2))
@@ -163,9 +157,7 @@ class LogicTests extends FunSuite:
 			case _ => fail("Expected RankingView")
 	}
 
-	// ============================================================
 	// project() Tests - RoundResultsView
-	// ============================================================
 
 	test("Logic: project returns RoundResultsView after round completes") {
 		val vote1 = Vote(userId1, Map(movieA -> 1, movieB -> 2), None)
@@ -192,9 +184,7 @@ class LogicTests extends FunSuite:
 			case _ => fail("Expected RoundResultsView")
 	}
 
-	// ============================================================
 	// project() Tests - FinalResultsView
-	// ============================================================
 
 	test("Logic: project returns FinalResultsView at game end") {
 		val vote1 = Vote(userId1, Map(movieA -> 1, movieB -> 2), None)
@@ -233,9 +223,7 @@ class LogicTests extends FunSuite:
 		}
 	}
 
-	// ============================================================
 	// transition() - ConfigureGame Tests
-	// ============================================================
 
 	test("Logic: transition handles ConfigureGame from creator") {
 		val state = State.initial(userId1, Seq(userId1, userId2))
@@ -307,9 +295,7 @@ class LogicTests extends FunSuite:
 			case _ => fail("Expected Success")
 	}
 
-	// ============================================================
 	// transition() - StartGame Tests
-	// ============================================================
 
 	test("Logic: transition handles StartGame from creator") {
 		val state = State.initial(userId1, Seq(userId1, userId2))
@@ -366,9 +352,7 @@ class LogicTests extends FunSuite:
 			case _ => fail("Expected Failure")
 	}
 
-	// ============================================================
 	// transition() - SubmitRanking Tests
-	// ============================================================
 
 	test("Logic: transition handles SubmitRanking during RoundActive") {
 		val state = State.initial(userId1, Seq(userId1, userId2))
@@ -539,9 +523,7 @@ class LogicTests extends FunSuite:
 		}
 	}
 
-	// ============================================================
 	// Multi-round game flow Tests
-	// ============================================================
 
 	test("Logic: full game flow for single round game") {
 		// Initial state
@@ -625,9 +607,7 @@ class LogicTests extends FunSuite:
 		assertEquals(endState.currentPhase, GamePhase.FinalResults)
 	}
 
-	// ============================================================
 	// selectRandomMovies Tests (additional edge cases)
-	// ============================================================
 
 	test("Logic: selectRandomMovies selects correct number") {
 		val selected = logic.selectRandomMovies(testMovies, 3)

@@ -15,9 +15,7 @@ class TypesTests extends FunSuite:
 	private val movieD = Movie("d", "Movie D", "Director D", 2023, Seq("Actor D"), "Synopsis D", "http://poster.d", "http://video.d")
 	private val movieE = Movie("e", "Movie E", "Director E", 2024, Seq("Actor E"), "Synopsis E", "http://poster.e", "http://video.e")
 
-	// ============================================================
 	// Movie Case Class Tests
-	// ============================================================
 
 	test("Movie: constructor creates valid movie with all fields") {
 		val movie = Movie(
@@ -58,9 +56,7 @@ class TypesTests extends FunSuite:
 		assert(movie1 != movie3)
 	}
 
-	// ============================================================
 	// Vote Case Class Tests
-	// ============================================================
 
 	test("Vote: constructor creates valid vote without comments") {
 		val ranking = Map(movieA -> 1, movieB -> 2, movieC -> 3)
@@ -121,9 +117,7 @@ class TypesTests extends FunSuite:
 		assertEquals(vote.comments.get.size, 1)
 	}
 
-	// ============================================================
 	// GameConfiguration Case Class Tests
-	// ============================================================
 
 	test("GameConfiguration: constructor creates valid configuration") {
 		val config = GameConfiguration(2, VoteMethod.Borda)
@@ -150,9 +144,7 @@ class TypesTests extends FunSuite:
 		}
 	}
 
-	// ============================================================
 	// State Case Class Tests
-	// ============================================================
 
 	test("State: initial creates valid lobby state") {
 		val state = State.initial(userId1, Seq(userId1, userId2))
@@ -321,9 +313,7 @@ class TypesTests extends FunSuite:
 		assertEquals(state.votedCount, 0)
 	}
 
-	// ============================================================
 	// View Case Class Tests
-	// ============================================================
 
 	test("LobbyView: constructor creates valid view") {
 		val view = LobbyView(
@@ -522,9 +512,7 @@ class TypesTests extends FunSuite:
 		}
 	}
 
-	// ============================================================
 	// VoteMethod Enum Tests
-	// ============================================================
 
 	test("VoteMethod: all enum values exist") {
 		val borda = VoteMethod.Borda
@@ -536,9 +524,7 @@ class TypesTests extends FunSuite:
 		assertEquals(kemeny.toString, "Kemeny")
 	}
 
-	// ============================================================
 	// GamePhase Enum Tests
-	// ============================================================
 
 	test("GamePhase: all enum values exist") {
 		val lobby = GamePhase.Lobby

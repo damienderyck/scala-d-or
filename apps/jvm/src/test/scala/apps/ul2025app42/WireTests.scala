@@ -16,9 +16,7 @@ class WireTests extends FunSuite:
 	private val movieD = Movie("d", "D bout de souffle", "Godard", 2023, Seq("Actor D"), "Synopsis D", "http://poster.d", "http://video.d")
 	private val movieE = Movie("e", "E bout de souffle", "Godard", 2024, Seq("Actor E"), "Synopsis E", "http://poster.e", "http://video.e")
 
-	// ============================================================
 	// Event Encoding/Decoding Tests
-	// ============================================================
 
 	test("Wire: eventFormat encodes and decodes ConfigureGame with Borda") {
 		val event = Event.ConfigureGame(3, VoteMethod.Borda)
@@ -115,9 +113,7 @@ class WireTests extends FunSuite:
 		assert(decoded.isFailure)
 	}
 
-	// ============================================================
 	// View Encoding/Decoding Tests
-	// ============================================================
 
 	test("Wire: viewFormat encodes and decodes LobbyView without configuration") {
 		val view = LobbyView(
@@ -245,9 +241,7 @@ class WireTests extends FunSuite:
 		assert(decoded.isFailure)
 	}
 
-	// ============================================================
 	// Vote Encoding/Decoding Tests
-	// ============================================================
 
 	test("Wire: encodeVote and decodeVote handle votes without comments") {
 		val vote = Vote(userId1, Map(movieA -> 1, movieB -> 2, movieC -> 3), None)
@@ -286,9 +280,7 @@ class WireTests extends FunSuite:
 				fail(s"Expected Success, got $other")
 	}
 
-	// ============================================================
 	// Movie Serialization Edge Cases
-	// ============================================================
 
 	test("Wire: serializeMovies throws on empty list") {
 		intercept[IllegalArgumentException] {
