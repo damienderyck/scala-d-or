@@ -23,6 +23,10 @@ object UI extends WSClientApp:
 /**
  * Manages client-side state and renders the Scalatags UI.
  * Handles the logic for Lobby, Ranking, and Result views.
+ * 
+ * @param userId The ID of the current user.
+ * @param sendMessage A function to send messages to the server.
+ * @param mountTarget The target element to mount the UI to.
  */
 class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: Target)
   extends WebClientAppInstance[Event, View](userId, sendMessage, mountTarget):
@@ -41,6 +45,11 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   /**
    * Main render dispatch.
    * Directs the view to the appropriate rendering method based on the server state.
+   * 
+   * @param userId The ID of the current user.
+   * @param view The current view to render.
+   * 
+   * @return The rendered UI as a Frag.
    */
   override def render(userId: UserId, view: View): Frag =
     view match
@@ -52,6 +61,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   /**
    * Renders the Lobby view.
    * Displays the list of connected players and allows the creator to configure the game.
+   * 
+   * @param v The current LobbyView to render.
+   * 
+   * @return The rendered Lobby view as a Frag.
    */
   def renderLobby(v: LobbyView): Frag =
     div(cls := "container lobby-container")(
@@ -65,6 +78,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   /**
    * Renders the configuration controls for the game creator.
    * Handles sending the configuration events (Rounds, Method, Start).
+   * 
+   * @param v The current LobbyView to render.
+   * 
+   * @return The rendered configuration controls as a Frag.
    */
   def renderCreatorControls(v: LobbyView): Frag =
     val defaultRounds = 2
@@ -140,6 +157,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   /**
    * Renders the waiting screen for non-creator players.
+   * 
+   * @param v The current LobbyView to render.
+   * 
+   * @return The rendered waiting screen as a Frag.
    */
   def renderWaitingScreen(v: LobbyView): Frag =
     div(
@@ -154,6 +175,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   /**
    * Renders the Ranking view (voting interface).
    * Automatically resets local state (selections) when a new round begins.
+   * 
+   * @param v The current RankingView to render.
+   * 
+   * @return The rendered Ranking view as a Frag.
    */
   def renderRanking(v: RankingView): Frag =
     if v.roundNumber != lastRoundSeen then
@@ -175,6 +200,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   /**
    * Renders the interactive movie ranking grid.
    * Manages click handlers, selection logic, and comments.
+   * 
+   * @param v The current RankingView to render.
+   * 
+   * @return The rendered interactive movie ranking grid as a Frag.
    */
   def renderInteractiveVoting(v: RankingView): Frag =
     lastMovies = v.movies
@@ -290,6 +319,8 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
   /**
    * Manually updates specific DOM elements (selection count, button color, badges) 
    * to provide instant feedback without a full Scalatags re-render.
+   * 
+   * @param v The current RankingView to render.
    */
   def refreshUI(v: RankingView): Unit =
     val max = Math.min(5, v.movies.size)
@@ -358,6 +389,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   /**
    * Renders the results for an intermediate round.
+   * 
+   * @param v The current RoundResultsView to render.
+   * 
+   * @return The rendered results for an intermediate round as a Frag.
    */
   def renderRoundResults(v: RoundResultsView): Frag =
     // Collect all comments related to the round winner
@@ -388,6 +423,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, mountTarget: 
 
   /**
    * Renders the final results screen, featuring the ultimate winner's details and trailer.
+   * 
+   * @param v The current FinalResultsView to render.
+   * 
+   * @return The rendered final results screen as a Frag.
    */
   def renderFinalResults(v: FinalResultsView): Frag =
     // Collect comments related to the ultimate winner
