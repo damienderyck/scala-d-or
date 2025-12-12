@@ -47,7 +47,7 @@ class MovieDatabaseTests extends FunSuite:
   }
 
   test("Logic: loadMoviesFromDisk should read movies from resources") {
-    val loadedMovies = logic.loadMoviesFromDisk("movies.json")
+    val loadedMovies = logic.loadMoviesFromDisk("www/static/ul2025app42/movies.json")
 
     assert(loadedMovies.nonEmpty)
     assertEquals(loadedMovies.head.title, "A Trip to the Moon")
